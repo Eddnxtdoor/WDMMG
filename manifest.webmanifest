@@ -1,13 +1,13 @@
 {
-  "name": "Where Did My Money Go (Beta)",
+  "name": "WDMMG: Where Did My Money Go",
   "short_name": "WDMMG",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F5F3",
-  "theme_color": "#1B4D3E",
+  "background_color": "#F2F4F8",
+  "theme_color": "#1F4E8C",
   "icons": [
     {
       "src": "icons/icon-192.png",

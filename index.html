@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 </style>
-<title>WDMMG Beta</title>
+<title>WDMMG</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#1B4D3E" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1213" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1F4E8C" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1219" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -891,9 +891,7 @@ nav div.three .npill { width: calc((100% - 18px) / 3); }
 .ixfilt { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; padding: 6px 0 10px; }
 /* v73: a long message wraps across the width it has, and its corners never cut into its text (one line still reads as a pill) */
 .toast { width: max-content; border-radius: 20px; }
-/* beta build only: a label so this copy is never mistaken for the live app */
-.mark { position: relative; }
-.mark::before { content: "BETA"; position: absolute; left: 0; top: 100%; margin-top: 1px; padding: 1px 5px; border-radius: 999px; background: var(--green); color: #fff; font: 700 9px/1.2 var(--font); letter-spacing: .06em; pointer-events: none; }
+.mark .planet { flex: none; margin-left: 1px; }
 /* 4 Nov 2026: every drop-down rounded like the other boxes (Edd: no sharp corners anywhere) */
 select { -webkit-appearance: none; appearance: none; height: 44px; border: 0; border-radius: 12px; padding: 0 34px 0 12px; color: var(--ink); font: inherit; background: color-mix(in srgb, var(--ink) 6%, var(--surface)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; }
 .bday select { height: 34px; padding: 0 26px 0 10px; background-position: right 8px center; }
@@ -1130,6 +1128,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obt { font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 16px 0 8px; }
 .obsub { font-size: 16px; line-height: 1.45; color: var(--muted); margin: 0; max-width: 34ch; }
 .obcard { margin-top: 18px; }
+.ovcard .ovbtn { width: 100%; margin-top: 8px; text-align: left; } .ovcard .ovbtn small { display: block; }
+.ovseg { display: flex; flex-wrap: wrap; gap: 6px; } .ovseg button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: 600 13px var(--font); min-height: 38px; }
+.ovseg button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.plcard .plrow { padding: 8px 0; border-bottom: 1px solid var(--line); } .plcard .plrow:last-of-type { border: 0; } .plcard .row2 { display: flex; justify-content: space-between; }
+.plcard .plto { color: var(--fill, var(--green)); } .plcard .bar { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); margin: 6px 0 2px; overflow: hidden; } .plcard .bar i { display: block; height: 100%; border-radius: 6px; background: var(--fill, var(--green)); } .plcard .bar i.dover { background: var(--warn); }
 
 /* Everyone version: first five minutes (Dec 2026) */
 .obwel { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-top: 30px; }
@@ -1337,7 +1340,7 @@ html.pkpadon .sheet { padding-bottom: calc(var(--pkh, 300px) + 24px); }
 </style>
 <style>
 /* everyone version colours: built by tools/theme.js */
-:root { --fill: #1B4D3E; --tint: #E8EDEC; --soft: #B6C6C1; --dock: #14201C; --navoff: #98AFA8; }
+:root { --bg: #F2F4F8; --surface: #FFFFFF; --ink: #152030; --muted: #586473; --line: #E0E6EF; --green: #1F4E8C; --fill: #1F4E8C; --tint: #E9EDF4; --soft: #B7C6DA; --dock: #152030; --navoff: #9AAFCB; --pot-1: #163762; --pot-2: #1F4E8C; --pot-3: #4C71A3; --pot-4: #7491B8; --pot-5: #9AAFCB; --pot-6: #C0CDDF; --pot-7: #BEC3C9; }
 .hero, .gtile.g-A, .gtile.g-B, .fab, .btn:not(.plain), .mch.big, .lrung.done .ldot { background-color: var(--fill); }
 .hero { box-shadow: 0 10px 30px color-mix(in srgb, var(--fill) 30%, transparent); }
 .pill.good, .delta.up, .bpaid { background: var(--tint); }
@@ -1352,22 +1355,19 @@ html.pkpadon .sheet { padding-bottom: calc(var(--pkh, 300px) + 24px); }
 @keyframes fresh { 0%, 30% { background: var(--tint); } 100% { background: transparent; } }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0E1213; --surface: #181D1F; --ink: #ECEDEF; --muted: #9CA4A8; --line: #282F31; --green: #829D95; --fill: #2D5B4D; --tint: #192B27; --soft: #A4B8B2; --dock: #242C2E; --navoff: #818C8F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #3D685B; --pot-2: #5F8278; --pot-3: #829D95; --pot-4: #A4B8B2; --pot-5: #BFCDC9; --pot-6: #DBE3E0; --pot-7: #4A4A50; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #0E1219; --surface: #191D26; --ink: #ECEDEF; --muted: #9DA4B2; --line: #282F3D; --green: #849EC0; --fill: #315C95; --tint: #1A2B43; --soft: #A5B8D1; --dock: #252C3A; --navoff: #818C9E; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #41699D; --pot-2: #6283AF; --pot-3: #849EC0; --pot-4: #A5B8D1; --pot-5: #C0CDDF; --pot-6: #DBE3ED; --pot-7: #4A4A50; color-scheme: dark; }
   :root:not([data-theme="light"]) .dtabs button[aria-current=page] { color: #111; }
   :root:not([data-theme="light"]) .scrim { background: rgba(0, :root:not([data-theme="light"]) 0, :root:not([data-theme="light"]) 0, :root:not([data-theme="light"]) .55); }
   :root:not([data-theme="light"]) .btn.plain { background: var(--surface); }
   :root:not([data-theme="light"]) input, :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) textarea { color-scheme: dark; }
   :root:not([data-theme="light"]) .card.tile.hero, :root:not([data-theme="light"]) .hero { border: 0; }
 }
-:root[data-theme="dark"] { --bg: #0E1213; --surface: #181D1F; --ink: #ECEDEF; --muted: #9CA4A8; --line: #282F31; --green: #829D95; --fill: #2D5B4D; --tint: #192B27; --soft: #A4B8B2; --dock: #242C2E; --navoff: #818C8F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #3D685B; --pot-2: #5F8278; --pot-3: #829D95; --pot-4: #A4B8B2; --pot-5: #BFCDC9; --pot-6: #DBE3E0; --pot-7: #4A4A50; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #0E1219; --surface: #191D26; --ink: #ECEDEF; --muted: #9DA4B2; --line: #282F3D; --green: #849EC0; --fill: #315C95; --tint: #1A2B43; --soft: #A5B8D1; --dock: #252C3A; --navoff: #818C9E; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #41699D; --pot-2: #6283AF; --pot-3: #849EC0; --pot-4: #A5B8D1; --pot-5: #C0CDDF; --pot-6: #DBE3ED; --pot-7: #4A4A50; color-scheme: dark; }
 :root[data-theme="dark"] .dtabs button[aria-current=page] { color: #111; }
 :root[data-theme="dark"] .scrim { background: rgba(0, :root[data-theme="dark"] 0, :root[data-theme="dark"] 0, :root[data-theme="dark"] .55); }
 :root[data-theme="dark"] .btn.plain { background: var(--surface); }
 :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { color-scheme: dark; }
 :root[data-theme="dark"] .card.tile.hero, :root[data-theme="dark"] .hero { border: 0; }
-:root[data-color="ocean"] { --bg: #F2F4F8; --surface: #FFFFFF; --ink: #152030; --muted: #586473; --line: #E0E6EF; --green: #1F4E8C; --fill: #1F4E8C; --tint: #E9EDF4; --soft: #B7C6DA; --dock: #152030; --navoff: #9AAFCB; --pot-1: #163762; --pot-2: #1F4E8C; --pot-3: #4C71A3; --pot-4: #7491B8; --pot-5: #9AAFCB; --pot-6: #C0CDDF; --pot-7: #BEC3C9; }
-@media (prefers-color-scheme: dark) { :root[data-color="ocean"]:not([data-theme="light"]) { --bg: #0E1219; --surface: #191D26; --ink: #ECEDEF; --muted: #9DA4B2; --line: #282F3D; --green: #849EC0; --fill: #315C95; --tint: #1A2B43; --soft: #A5B8D1; --dock: #252C3A; --navoff: #818C9E; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #41699D; --pot-2: #6283AF; --pot-3: #849EC0; --pot-4: #A5B8D1; --pot-5: #C0CDDF; --pot-6: #DBE3ED; --pot-7: #4A4A50; } }
-:root[data-color="ocean"][data-theme="dark"] { --bg: #0E1219; --surface: #191D26; --ink: #ECEDEF; --muted: #9DA4B2; --line: #282F3D; --green: #849EC0; --fill: #315C95; --tint: #1A2B43; --soft: #A5B8D1; --dock: #252C3A; --navoff: #818C9E; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #41699D; --pot-2: #6283AF; --pot-3: #849EC0; --pot-4: #A5B8D1; --pot-5: #C0CDDF; --pot-6: #DBE3ED; --pot-7: #4A4A50; }
 :root[data-color="violet"] { --bg: #F4F3F8; --surface: #FFFFFF; --ink: #201B31; --muted: #635F74; --line: #E6E3EF; --green: #4B3A8F; --fill: #4B3A8F; --tint: #EDEBF4; --soft: #C5C0DB; --dock: #201B31; --navoff: #AEA6CD; --pot-1: #352964; --pot-2: #4B3A8F; --pot-3: #6F61A5; --pot-4: #8F85BA; --pot-5: #AEA6CD; --pot-6: #CDC8E0; --pot-7: #C3C1CA; }
 @media (prefers-color-scheme: dark) { :root[data-color="violet"]:not([data-theme="light"]) { --bg: #121119; --surface: #1D1B27; --ink: #ECEDEF; --muted: #A2A2B2; --line: #2F2C3D; --green: #9C93C1; --fill: #594A98; --tint: #2A2444; --soft: #B7B0D2; --dock: #2C293A; --navoff: #8A889F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #6658A0; --pot-2: #8175B1; --pot-3: #9C93C1; --pot-4: #B7B0D2; --pot-5: #CDC8E0; --pot-6: #E2DFED; --pot-7: #4A4A50; } }
 :root[data-color="violet"][data-theme="dark"] { --bg: #121119; --surface: #1D1B27; --ink: #ECEDEF; --muted: #A2A2B2; --line: #2F2C3D; --green: #9C93C1; --fill: #594A98; --tint: #2A2444; --soft: #B7B0D2; --dock: #2C293A; --navoff: #8A889F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #6658A0; --pot-2: #8175B1; --pot-3: #9C93C1; --pot-4: #B7B0D2; --pot-5: #CDC8E0; --pot-6: #E2DFED; --pot-7: #4A4A50; }
@@ -1377,9 +1377,9 @@ html.pkpadon .sheet { padding-bottom: calc(var(--pkh, 300px) + 24px); }
 :root[data-color="graphite"] { --bg: #F3F3F4; --surface: #FFFFFF; --ink: #1B1D1F; --muted: #5F6063; --line: #E3E4E6; --green: #3A3F4A; --fill: #3A3F4A; --tint: #EBECED; --soft: #C0C2C5; --dock: #1B1D1F; --navoff: #A6A9AE; --pot-1: #292C34; --pot-2: #3A3F4A; --pot-3: #61656E; --pot-4: #85888F; --pot-5: #A6A9AE; --pot-6: #C8C9CC; --pot-7: #C1C2C3; }
 @media (prefers-color-scheme: dark) { :root[data-color="graphite"]:not([data-theme="light"]) { --bg: #111114; --surface: #1B1C20; --ink: #ECEDEF; --muted: #A0A2AA; --line: #2C2D33; --green: #93959B; --fill: #4A4E58; --tint: #24262B; --soft: #B0B2B7; --dock: #292A30; --navoff: #878991; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #585C65; --pot-2: #757980; --pot-3: #93959B; --pot-4: #B0B2B7; --pot-5: #C8C9CC; --pot-6: #DFE0E2; --pot-7: #4A4A50; } }
 :root[data-color="graphite"][data-theme="dark"] { --bg: #111114; --surface: #1B1C20; --ink: #ECEDEF; --muted: #A0A2AA; --line: #2C2D33; --green: #93959B; --fill: #4A4E58; --tint: #24262B; --soft: #B0B2B7; --dock: #292A30; --navoff: #878991; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #585C65; --pot-2: #757980; --pot-3: #93959B; --pot-4: #B0B2B7; --pot-5: #C8C9CC; --pot-6: #DFE0E2; --pot-7: #4A4A50; }
-
-/* Edd's pick, 2 Nov 2026: the phone's own font (San Francisco on iPhone, Roboto on Android) */
-:root { --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Roboto, "Segoe UI", sans-serif; }
+:root[data-color="forest"] { --bg: #F1F4F3; --surface: #FFFFFF; --ink: #14201C; --muted: #576460; --line: #DFE6E4; --green: #1B4D3E; --fill: #1B4D3E; --tint: #E8EDEC; --soft: #B6C6C1; --dock: #14201C; --navoff: #98AFA8; --pot-1: #13362B; --pot-2: #1B4D3E; --pot-3: #497165; --pot-4: #729187; --pot-5: #98AFA8; --pot-6: #BFCDC9; --pot-7: #BEC3C1; }
+@media (prefers-color-scheme: dark) { :root[data-color="forest"]:not([data-theme="light"]) { --bg: #0E1213; --surface: #181D1F; --ink: #ECEDEF; --muted: #9CA4A8; --line: #282F31; --green: #829D95; --fill: #2D5B4D; --tint: #192B27; --soft: #A4B8B2; --dock: #242C2E; --navoff: #818C8F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #3D685B; --pot-2: #5F8278; --pot-3: #829D95; --pot-4: #A4B8B2; --pot-5: #BFCDC9; --pot-6: #DBE3E0; --pot-7: #4A4A50; } }
+:root[data-color="forest"][data-theme="dark"] { --bg: #0E1213; --surface: #181D1F; --ink: #ECEDEF; --muted: #9CA4A8; --line: #282F31; --green: #829D95; --fill: #2D5B4D; --tint: #192B27; --soft: #A4B8B2; --dock: #242C2E; --navoff: #818C8F; --warn: #FF6B6F; --warn-bg: #3A1C1E; --amber: #F2A93B; --amber-bg: #352A15; --pot-debt: #E0786D; --dots: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px); --pot-1: #3D685B; --pot-2: #5F8278; --pot-3: #829D95; --pot-4: #A4B8B2; --pot-5: #BFCDC9; --pot-6: #DBE3E0; --pot-7: #4A4A50; }
 </style>
 
 <div id="app"></div>
@@ -1412,11 +1412,12 @@ function allocate(total, weights) {
 const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun'];
 // Two editions come out of this one file: Edd's own app, and the everyone version (a planet beside the name).
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
-const GLOBAL = false;
+const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v80","5 Dec 2026","7cf2846"];
+const APP_VERSION = ["v0.5","5 Dec 2026","a1ebde2"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
-const MARK = GLOBAL ? 'WDMMG' + PLANET : 'WDMMG';
+// One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
+const MARK = 'WDMMG';
 const POT_NAMES = { subs: 'Bills', buffer: 'Income buffer', debt: 'Debt', yearly: 'Yearly costs', lent: GLOBAL ? 'Money lent' : 'nxtdoor Bank', rent: 'Rent practice', groceries: 'Groceries', savings: 'Savings', investing: 'Investing', everyday: 'Everyday spending', fun: 'Fun money' };
 const SUB_ORDER = ['emergency', 'travel', 'general', 'big'];
 const SUB_NAMES = { emergency: 'Emergency fund', travel: 'Travel', general: 'General savings', big: 'Big purchases' };
@@ -1901,6 +1902,8 @@ function buildLedger(st, untilKey, nowKey) {
       const prevLeft = carry[p];
       let sweepOut = 0, carryIn = prevLeft;
       if (prevLeft > 0 && started(k)) { sweepOut = Math.round((prevLeft * SWEEP_BP) / 10000); carryIn = prevLeft - sweepOut; }
+      // "Let it go" (Edd, 5 Dec 2026): the person chose not to carry last cycle's overspend into this one.
+      const letGo = carryIn < 0 ? Math.min(-carryIn, (m.overLet || {})[p] || 0) : 0; carryIn += letGo;
       const bonus = p === 'fun' ? (st.invest || []).filter((x) => x.key === k).reduce((a, x) => a + gainSplit(st, x.g, x).fun, 0) : 0;
       const alloc = c.pots[p] + bonus;
       const spent = (m.expenses || []).filter((e) => e.pot === p).reduce((a, e) => a + e.g, 0);
@@ -1947,9 +1950,9 @@ function gradeMonth(st, key, L) {
   // A cycle is graded once it has income, or once the income buffer has paid you for it.
   if (!(m.income || []).length && !(c.total > 0)) return null;
   const spending = SPEND.reduce((a, p) => {
-    const x = r.pots[p];
-    if (x.spent <= x.budget) return a + 1;
-    return a + (x.budget > 0 ? clamp01(1 - (x.spent - x.budget) / (0.3 * x.budget)) : 0);
+    const x = r.pots[p], bud = x.budget - coverIn(m, p); // money moved in to cover the overspend does not count as staying in budget
+    if (x.spent <= bud) return a + 1;
+    return a + (bud > 0 ? clamp01(1 - (x.spent - bud) / (0.3 * bud)) : 0);
   }, 0) / SPEND.length;
   // From the cycle dated investing started (settings.itxFrom), the investing share counts as saved only for what you
   // really moved to your brokerage in that cycle, or in full when you chose to keep it as cash that cycle. Earlier
@@ -1970,7 +1973,7 @@ function gradeMonth(st, key, L) {
   const income = avg > 0 ? clamp01((earned / avg - 0.5) / 0.5) : 1;
   // Overspending carried in costs points as before. Money still owed at the end of the month also costs points:
   // any debt caps this area at 70%, and it drops further the bigger the debt is next to a year of your split.
-  const over = SPEND.reduce((a, p) => a + Math.max(0, -r.pots[p].carryIn), 0);
+  const over = SPEND.reduce((a, p) => a + Math.max(0, -r.pots[p].carryIn - coverIn(m, p)), 0);
   const overScore = over === 0 ? 1 : clamp01(1 - over / Math.max(1, c.toSplit * 0.1));
   const owed = DP.afterMonth[key] || 0;
   const owedScore = owed === 0 ? 1 : clamp01(0.7 - owed / Math.max(1, 12 * c.toSplit));
@@ -2434,7 +2437,9 @@ function dialCard(key, ls, c, o) {
   if (c.total && f > 0 && !over) { const [x, y] = P(a0 + span * f).split(' '); dot += `<circle cx="${x}" cy="${y}" r="7" class="dtoday dend"/>`; }
   const head = !c.total ? 'No income yet' : over ? 'Over budget' : key < o.now ? 'Left over' : key > o.now ? 'To spend' : 'Left to spend';
   const big = !c.total ? 'Add income' : fmtN(ls.left), l2 = !c.total ? 'to start the split' : ls.budget ? `${over ? 'over' : pct + '% of'} ${fmtN(ls.budget)}`.replace(/^over (.*)$/, 'budget was $1') : '';
-  const row = ledgerRow(key), rows = row && ls.budget ? `<div class="dsegs">${SPEND.map((p) => { const x = row.pots[p]; return x && x.budget > 0 ? `<span class="drow" style="--c:${potColor[p]}"><em>${esc(SHORT[p])}</em><b class="num">${fmtN(Math.abs(x.left))} <small>${x.left < 0 ? 'over' : 'left'}</small></b><u><i style="width:${Math.max(0, Math.min(100, (x.left / x.budget) * 100)).toFixed(1)}%"${x.left < 0 ? ' class="dover"' : ''}></i></u></span>` : ''; }).join('')}</div>` : '';
+  const row = ledgerRow(key), rows = row && ls.budget ? `<div class="dsegs">${SPEND.map((p) => { const x = row.pots[p]; // A pot stays on the dial even when last cycle's overspend has pushed its budget to zero or below
+    // (it used to vanish, 4-person test, 5 Dec 2026); then its bar is full red.
+    return x && (x.budget > 0 || x.left < 0 || x.spent > 0) ? `<span class="drow" style="--c:${potColor[p]}"><em>${esc(SHORT[p])}</em><b class="num">${fmtN(Math.abs(x.left))} <small>${x.left < 0 ? 'over' : 'left'}</small></b><u><i style="width:${x.budget > 0 ? Math.max(0, Math.min(100, (x.left / x.budget) * 100)).toFixed(1) : (x.left < 0 ? '100.0' : '0.0')}%"${x.left < 0 ? ' class="dover"' : ''}></i></u></span>` : ''; }).join('')}</div>` : '';
   const inc = o.live ? c.total - c.oneTotal : c.total;
   return `<div class="dglow"><section class="card dhero dialcard${over ? ' dialover' : ''}" data-open="breakdown" role="button" tabindex="0" aria-label="${esc(head)} ${fmtN(ls.left)}. Open the breakdown">
       <div class="dg"><svg class="dial" viewBox="0 0 230 230" aria-hidden="true"><defs><linearGradient id="dgrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" class="dgs0"/><stop offset="1" class="dgs1"/></linearGradient></defs>
@@ -2443,7 +2448,7 @@ function dialCard(key, ls, c, o) {
       ${rows}
       <div class="dstats"><div>${o.live ? 'Your pay' : 'Income'}<b class="num">${fmtN(inc)}</b></div><div>After bills<b class="num">${fmtN(Math.max(0, c.total - c.fixedTotal))}</b></div>${o.pd ? `<div>Per day<b class="num">${fmtN(o.pd)}</b></div>` : ''}</div>
       ${o.live && splitInc({ income: o.income }).length ? `<div class="hnote">${fmt(splitInc({ income: o.income }).reduce((a, e) => a + e.g, 0))} earned this cycle went into your buffer.</div>` : ''}
-      ${overNote(ls) ? `<div class="hnote">${overNote(ls)}</div>` : ''}
+      ${overNote(ls) && !overPending() ? `<div class="hnote">${overNote(ls)}</div>` : ''}
     </section></div>`;
 }
 const overNote = (ls) => (ls.over && ls.over.length ? `${ls.over.map((o) => `${POT_NAMES[o.p]} is ${fmtN(o.g)} over`).join(', ')}. That is counted here and comes off next cycle.` : '');
@@ -3590,6 +3595,7 @@ const tagPill = (t) => `<span class="pill ${t === 'entered' ? 'good' : 'weak'} h
 const monName = (k) => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleString('en-GB', { month: 'long' }); };
 function recapReady() {
   const now = nowCycle(), P = addMonths(now, -1), L = buildLedger(state, P, now);
+  if (overMode() === 'ask' && overPending()) return null; // the month is wrapped up first
   if (!gradeMonth(state, P, L)) return null;
   return P;
 }
@@ -3622,7 +3628,7 @@ function recapSlides(P) {
   const donut = () => { const R = 66, W = 22, C = 2 * Math.PI * R; let off = 0; const parts = pots.filter((x) => x.spent > 0);
     return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}"/>${parts.map((x) => { const l = (C * x.spent) / spentAll, seg = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${potColor[x.p]}" stroke-width="${W}" stroke-dasharray="${Math.max(0, l - (parts.length > 1 ? 3 : 0))} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += l; return seg; }).join('')}<text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">spent</text><text x="80" y="96" text-anchor="middle" font-size="20" font-weight="800">${fmtN(spentAll)}</text></svg>`; };
   const lt = leftToSpend(now), dial = () => { const R = 70, W = 11, C = 2 * Math.PI * R, arc = .75, v = lt.budget > 0 ? Math.max(0, Math.min(1, lt.left / lt.budget)) : 0;
-    return `<svg viewBox="0 0 160 140" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc} ${C}" transform="rotate(135 80 80)"/><circle class="fg" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc * v} ${C}" transform="rotate(135 80 80)"/><text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">to spend</text><text x="80" y="98" text-anchor="middle" font-size="22" font-weight="800">${fmtN(lt.left)}</text></svg>`; };
+    return `<svg viewBox="0 0 160 140" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc} ${C}" transform="rotate(135 80 80)"/><circle class="fg" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc * v} ${C}" transform="rotate(135 80 80)"/><text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">${lt.left < 0 ? 'short' : 'to spend'}</text><text x="80" y="98" text-anchor="middle" font-size="22" font-weight="800">${fmtN(Math.abs(lt.left))}</text></svg>`; };
   const [nsW, nsF] = fmtN(Math.abs(ns)).split('.');
   const budAll = pots.reduce((t, x) => t + Math.max(0, x.budget), 0), cycDays = Math.round((b - a) / 864e5) + 1, quietBad = best.g > 0 && ('DEF'.includes(g.letter) || (budAll > 0 && best.g > (budAll * 7) / Math.max(7, cycDays)));
   return [
@@ -3631,7 +3637,7 @@ function recapSlides(P) {
     pv('Saved', `<div><div class="bign num">${ns < 0 ? '−' : ''}${nsW}<small>.${nsF}</small></div>${inc > 0 && ns > 0 ? `<div class="kbar"><i style="width:${Math.min(100, kept)}%"></i></div><div class="lbl">${kept}% of your income, kept</div>` : ''}</div>`,
       ns >= 0 ? 'Put away. Future you says thanks.' : 'Came out of savings. Future you noticed.', `${sgnN(ns)}${inc > 0 && ns > 0 ? ` · ${kept}% of your income` : ''}`),
     pv('Where your spending went', spentAll > 0 ? `<div>${donut()}<div class="leg">${pots.map((x) => `<span><i style="background:${potColor[x.p]}"></i>${potName(x.p)} <b class="num">${fmtN(x.spent)}</b></span>`).join('')}</div></div>` : ring(0, '<text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">spent</text><text x="80" y="96" text-anchor="middle" font-size="20" font-weight="800">0.00</text>'),
-      topLine, pots.map((x) => x.budget ? `${potName(x.p)} ${Math.round((x.spent / x.budget) * 100)}%` : '').filter(Boolean).join(' · ') + (pots.some((x) => x.budget) ? ' of budget' : '')),
+      topLine, pots.map((x) => x.budget > 0 ? `${potName(x.p)} ${Math.round((x.spent / x.budget) * 100)}% of budget` : x.budget < 0 || (x.budget === 0 && x.spent > 0) ? `${potName(x.p)} started below zero` : '').filter(Boolean).join(' · ')),
     pv('Best week', `<div class="sbars">${weeks.map((w, i) => `<div class="${w === best ? 'hi' : ''}" style="height:${Math.max(4, Math.round((w.g / maxW) * 100))}%">${w === best ? `<em class="num">${fmtN(w.g)}</em>` : ''}<small>wk ${i + 1}</small></div>`).join('')}</div>`,
       // Edd's bad-month line (5 Dec 2026): used on a D, E or F month, or when even the quietest week spent more than a normal week's share of the budget.
       quietBad ? 'Your quietest week. Quiet-ish.' : 'Your quietest week',
@@ -3639,7 +3645,9 @@ function recapSlides(P) {
     pv('Habits', `${pl ? `<div class="ghost num">${ex.length}</div>` : ''}${pl ? `<div class="slips"><div class="s2"></div><div class="s1"></div><div class="s0"><div class="ct"><span>${esc(pl.name)}</span><span>${pl.n} visit${pl.n === 1 ? '' : 's'}</span></div><div class="chip"></div><b class="num">${fmtN(pl.g)}</b><div class="cn">Spent there in ${name}</div></div></div>` : `<div class="bigL num" style="opacity:1;position:static">${ex.length}</div>`}`,
       pl && pl.n > 1 ? `${esc(pl.name)}. ${['', 'Once', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][pl.n] || pl.n} times. Might as well get the card.` : `${ex.length} thing${ex.length === 1 ? '' : 's'} logged`,
       pl && pl.n > 1 ? `${pl.n} visits, ${fmtN(pl.g)}. ${ex.length} thing${ex.length === 1 ? '' : 's'} logged this month.${won ? ` Challenges finished: ${won}.` : ''}` : `${pl ? (pl.n > 1 ? `${esc(pl.name)} saw you ${pl.n} times. They’re not complaining.` : `${esc(pl.name)} saw you once. They’d like to see more of you.`) : 'Type the shop in the note to see who sees you most.'}${won ? ` Challenges finished: ${won}.` : ''}`),
-    pv('Next up', dial(), 'Fresh month. Clean slate.', `${fmtN(lt.left)} to spend. Easy does it.`),
+    // Starting in the red: no "clean slate" (4-person test, 5 Dec 2026; Edd picked this line).
+    lt.left < 0 ? pv('Next up', dial(), 'Fresh month. Not quite a clean slate.', `Starts ${fmtN(-lt.left)} short. Easy does it.`)
+      : pv('Next up', dial(), 'Fresh month. Clean slate.', `${fmtN(lt.left)} to spend. Easy does it.`),
   ];
 }
 let story = null; // { P, i, slides, t0, paused, raf }
@@ -4420,9 +4428,14 @@ function alertList(key) {
   if (key === nowCycle()) { const nk = nowCycle(), W = invBook(state, buildLedger(state, nk, nk)).waiting; if (W < 0) out.push(['over', `Investing money waiting to move is ${fmtN(-W)} below zero. You moved more to your brokerage than the split set aside. If the extra came from another pot, record it as a move into Investing. If not, check your deposits.`]); }
   SPEND.forEach((p) => {
     const x = r.pots[p];
-    if (x.carryIn < 0) out.push(['over', `You overspent ${POT_NAMES[p]} by ${fmt(-x.carryIn)} last cycle. It has been taken from this cycle's budget.`]);
+    // One note per pot (4-person test, 5 Dec 2026): an overspent pot with a carried-over gap says both in one line
+    // instead of two red notes.
     const st = potStatus(x);
-    if (st === 'over') out.push(['over', `${POT_NAMES[p]} is over budget by ${fmt(x.spent - x.budget)}.`]);
+    const carried = Math.max(0, -x.carryIn - coverIn(state.months[key], p));
+    // While the 'Before we close' card is waiting, it already says this; only real new overspending gets a note.
+    if (carried && key === nowCycle() && overPending() && x.spent <= x.budget + carried) return;
+    if (st === 'over') out.push(['over', `${POT_NAMES[p]} is over budget by ${fmt(x.spent - x.budget)}${carried ? `, including ${fmt(carried)} carried over from last cycle` : ''}.`]);
+    else if (carried) out.push(['over', `You overspent ${POT_NAMES[p]} by ${fmt(carried)} last cycle. It has been taken from this cycle's budget.`]);
     else if (st === 'warn' && x.spent > 0) out.push(['warn', `${POT_NAMES[p]} is at ${Math.round(x.used * 100)}% of its budget. ${fmt(x.left)} left.`]);
     else if (key === nowCycle()) { const w = paceWarn(key, x); if (w) out.push(['warn', `${POT_NAMES[p]} is going fast. At this pace it runs out around ${w.day}, ${w.early} day${w.early === 1 ? '' : 's'} before reset.`]); }
   });
@@ -6078,7 +6091,7 @@ function renderHome() {
         return `<div class="label">Income this month</div><div class="big num">${fmt(c.total)}</div>
           <div class="sub num">${c.total ? `${fmt(c.toSplit)} left to split after ${offTop(c)}` : 'Add a payment below to split it into your pots.'}</div>`; })()}
     </section>`;
-  const noteHtml = `${desk ? startCard() : ''}${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
+  const noteHtml = `${desk ? overCard() + planCard() + startCard() : ''}${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
   const ringHtml = desk
     ? `<section class="card dring"><h2 style="margin:0">Where it goes</h2><p class="hint tip" style="margin:4px 0 0">Click a slice or a tag to open that pot</p>
       ${tagChart(items, { select: true, selected: deskPot, label: 'Income split by pot', cn: 'Income', cb: fmtN(c.total), cs: HOME })}</section>`
@@ -6143,7 +6156,7 @@ function renderHome() {
   $app.innerHTML = `
     ${homeBar(key, now, days)}
     ${dHero}
-    ${startCard()}
+    ${overCard()}${planCard()}${startCard()}
     ${homeTilesTop(key, MP)}
     ${noteHtml}
     ${alertsFor(key, 'red')}
@@ -6180,7 +6193,7 @@ function renderDeskHome(key, c, items, income, ringHtml, incomeHtml, noteHtml) {
       <div class="dbmid"><div class="label" style="color:#FF8A8A">● ${lab}</div><div class="dlts num">${fmtN(ls.left)}</div>
         <span class="meter dbm"><i style="width:${pct}%"></i></span>
         <div class="dbrow"><span>${ls.left < 0 ? 'more spent than the pots had' : ls.budget ? `${pct}% of ${esc(fmtN(ls.budget))} left` : 'nothing in the spending pots'}</span><span>${reset}</span></div>
-        ${overNote(ls) ? `<div class="dbrow"><span>${overNote(ls)}</span></div>` : ''}
+        ${overNote(ls) && !overPending() ? `<div class="dbrow"><span>${overNote(ls)}</span></div>` : ''}
         <div class="dbstats"><div><div class="label">${live ? 'Your pay' : 'Income'}</div><div class="v num">${fmtN(c.total)}</div></div><div><div class="label">After bills</div><div class="v num">${fmtN(Math.max(0, c.total - c.fixedTotal))}</div></div>${days && ls.left > 0 ? `<div><div class="label">Per day</div><div class="v num">${fmtN(Math.floor(ls.left / days))}</div></div>` : ''}</div></div>
       <div class="dbpots">${pots}</div>
     </section>${noteHtml}
@@ -6337,7 +6350,7 @@ const INC_LABELS = ['Salary', 'Financial support', 'Bonus', 'Side job'];
 const CURS = [['PLN', 'Polish złoty'], ['EUR', 'Euro'], ['GBP', 'British pound'], ['USD', 'US dollar'], ['CHF', 'Swiss franc'], ['CZK', 'Czech koruna'], ['SEK', 'Swedish krona'], ['NOK', 'Norwegian krone'], ['DKK', 'Danish krone'], ['HUF', 'Hungarian forint'], ['RON', 'Romanian leu'], ['UAH', 'Ukrainian hryvnia'], ['CAD', 'Canadian dollar'], ['AUD', 'Australian dollar'], ['ZAR', 'South African rand'], ['NGN', 'Nigerian naira'], ['KES', 'Kenyan shilling'], ['INR', 'Indian rupee']];
 // Everyone version: a colour (filled in by tools/build.js from tools/theme.js; the first is the default) and light,
 // dark, or follow the phone (the default)
-const WORLD_COLORS = [["forest","Forest green","#1B4D3E"],["ocean","Ocean blue","#1F4E8C"],["violet","Violet","#4B3A8F"],["lagoon","Lagoon teal","#0E5A6B"],["graphite","Graphite","#3A3F4A"]];
+const WORLD_COLORS = [["ocean","Ocean blue","#1F4E8C"],["violet","Violet","#4B3A8F"],["lagoon","Lagoon teal","#0E5A6B"],["graphite","Graphite","#3A3F4A"],["forest","Forest green","#1B4D3E"]];
 function themeField() {
   const cur = state.settings.theme || 'auto', b = (k, t) => `<button class="btn ${cur === k ? '' : 'plain '}sm" type="button" data-themepick="${k}" aria-pressed="${cur === k}">${t}</button>`;
   const col = state.settings.color || (WORLD_COLORS[0] || [])[0];
@@ -6536,6 +6549,92 @@ function startItems() {
     ['pin', 'Lock it with a PIN', !!state.pin, 'lock'],
     ['backup', 'Save a backup file', !!s.lastBackup, 'backup'],
   ].filter(Boolean);
+}
+// ---- Overspend snowball fixes (Edd picked 1 + 2, 5 Dec 2026) ----
+// Money moved from savings to cover last cycle's overspend (moves marked ovc).
+function coverIn(m, p) { return ((m && m.moves) || []).reduce((a, x) => a + (x.ovc && x.to === p ? x.g : 0), 0); }
+const OVER_MODES = [['ask', 'Ask me each month'], ['carry', 'Take it from next month'], ['cover', 'Cover from savings'], ['let', 'Let it go']];
+const overMode = () => state.settings.overMode || 'ask';
+// Last cycle's overspend that this cycle has not dealt with yet.
+function overPending() {
+  const k = nowCycle(), m = state.months[k];
+  if (m && m.overDone) return null;
+  const r = ledgerRow(k); if (!r) return null;
+  const pots = SPEND.filter((p) => r.pots[p].carryIn < 0).map((p) => ({ p, g: -r.pots[p].carryIn }));
+  return pots.length ? { k, pots, total: pots.reduce((a, x) => a + x.g, 0) } : null;
+}
+// Savings that can cover it, emergency fund first.
+const OVER_FROM = ['emergency', 'general', 'travel', 'big'];
+function overCoverable() { const b = savingsBalances(); return OVER_FROM.reduce((a, k) => a + Math.max(0, b[k] || 0), 0); }
+function overResolve(how) {
+  const O = overPending(); if (!O) return null;
+  const m = (state.months[O.k] = state.months[O.k] || { income: [] }), today = new Date();
+  // Covering is dated in the month that overspent (Edd, 5 Dec 2026): that month's saving score takes the cost, the
+  // new month starts clean, and no grade changes after it was shown because the recap waits for this choice.
+  const PK = addMonths(O.k, -1), mp = (state.months[PK] = state.months[PK] || { income: [] }), lastDay = cycleRange(PK)[1];
+  if (how === 'cover') {
+    const bal = savingsBalances(); let covered = 0;
+    O.pots.forEach(({ p, g }) => { let need = g;
+      OVER_FROM.forEach((sk) => { const take = Math.min(need, Math.max(0, bal[sk] || 0)); if (take > 0) {
+        (mp.moves = mp.moves || []).push({ id: uid(), from: sk, to: p, g: take, note: 'Covered the overspend', iso: isoOf(lastDay), date: dShort(lastDay), ovc: true });
+        bal[sk] -= take; need -= take; covered += take; } }); });
+    m.overDone = { how, g: covered, total: O.total };
+  } else if (how === 'let') { m.overLet = Object.fromEntries(O.pots.map((x) => [x.p, x.g])); m.overDone = { how, g: O.total, total: O.total }; }
+  else m.overDone = { how: 'carry', g: O.total, total: O.total };
+  save(); return m.overDone;
+}
+// When the setting is not "ask", deal with it automatically once per cycle.
+function overSync() {
+  const mode = overMode(); if (mode === 'ask') return;
+  const O = overPending(); if (!O) return;
+  const d = overResolve(mode);
+  if (d && mode !== 'carry') setTimeout(() => toast(mode === 'cover' ? `Last cycle’s overspend: ${fmtN(d.g)} covered from savings` : 'Last cycle’s overspend was let go'), 400);
+}
+function overCard() {
+  if (overMode() !== 'ask') return '';
+  const O = overPending(); if (!O) return '';
+  const prev = monName(addMonths(O.k, -1)), can = overCoverable(), cov = Math.min(can, O.total);
+  const where = O.pots.length === 1 ? `All of it on ${esc(potName(O.pots[0].p))}.` : O.pots.map((x) => `${esc(potName(x.p))} ${fmtN(x.g)}`).join(' · ');
+  return `<section class="card ovcard">
+    <h2 style="margin:4px 0 2px">Before we close ${prev}</h2><p class="hint" style="margin:0 0 6px">You went ${fmtN(O.total)} over. ${where} What should happen to it? Your ${prev} recap is ready right after.</p>
+    ${cov > 0 ? `<button class="mch big ovbtn" data-act="overCover"><b>Cover it from savings</b><small>${cov < O.total ? `${fmtN(cov)} from savings, the other ${fmtN(O.total - cov)} comes off this month` : `Take ${fmtN(O.total)} from your ${prev} savings, emergency fund first`}</small></button>` : ''}
+    <button class="mch ovbtn" data-act="overCarry"><b>Take it from this month</b><small>${monName(O.k)}’s budget starts ${fmtN(O.total)} lower</small></button>
+    <button class="mch ovbtn" data-act="overLet"><b>Let it go</b><small>Start this month clean. Your pots will then show more than you really have.</small></button>
+    <p class="hint" style="margin:8px 0 0">Change what happens every month in Setup › Monthly split.</p></section>`;
+}
+// Month-one plan check-up: after the first cycle with income closes, compare the plan with real spending.
+function planCheck() {
+  if (state.planCheck) return null;
+  const now = nowCycle(), P = addMonths(now, -1), mP = state.months[P];
+  if (!mP || !(mP.income || []).length) return null;
+  const first = Object.keys(state.months).filter((k) => (state.months[k].income || []).length).sort()[0];
+  if (first !== P) return null;
+  const L = buildLedger(state, P, now), r = L[P], c = monthCalcOf(state, P); if (!r || !(c.toSplit > 0)) return null;
+  const cur = state.settings.percents, next = Object.assign({}, cur), up = [];
+  SPEND.forEach((p) => { const x = r.pots[p], spent = Math.max(0, x.spent); if (spent > x.alloc * 1.05) {
+    const np = Math.min(10000, Math.ceil(((spent / c.toSplit) * 10000) / 500) * 500); if (np > cur[p]) { next[p] = np; up.push(p); } } });
+  if (!up.length) return null;
+  let need = up.reduce((a, p) => a + next[p] - cur[p], 0);
+  ['savings', 'investing'].forEach((k) => { const take = Math.min(need, next[k]); next[k] -= take; need -= take; });
+  if (need > 0) return null;
+  return { P, r, c, cur, next, up };
+}
+function planCard() {
+  const C = planCheck(); if (!C) return '';
+  const show = POT_ORDER.filter((k) => C.next[k] !== C.cur[k] || SPEND.includes(k));
+  return `<section class="card plcard"><div class="label">Your first month, checked</div>
+    <h2 style="margin:4px 0 2px">${C.up.length === 1 ? `${esc(potName(C.up[0]))} needs a bigger slice` : 'Some pots need a bigger slice'}</h2>
+    <p class="hint" style="margin:0 0 6px">Your plan against what you really spent in ${monName(C.P)}.</p>
+    ${show.map((k) => { const x = C.r.pots[k], ch = C.next[k] !== C.cur[k];
+      return `<div class="plrow"><div class="row2"><span>${esc(potName(k))}</span><b class="num">${pct(C.cur[k])}${ch ? ` <span class="plto">→ ${pct(C.next[k])}</span>` : ''}</b></div>${x ? `<div class="bar"><i style="width:${x.alloc > 0 ? Math.min(100, (Math.max(0, x.spent) / x.alloc) * 100) : 100}%"${x.spent > x.alloc ? ' class="dover"' : ''}></i></div><div class="hint num" style="margin:0">${fmtN(Math.max(0, x.spent))} spent of ${fmtN(x.alloc)}</div>` : ''}</div>`; }).join('')}
+    <button class="btn" data-act="planUse" style="width:100%;margin-top:12px">Use the new plan</button>
+    <button class="btn plain" data-act="planKeep" style="width:100%;margin-top:6px">Keep mine</button></section>`;
+}
+function overModeCard() {
+  const mode = overMode();
+  return `<section class="card"><h2>When a pot goes over</h2><p class="hint" style="margin:0 0 8px">What happens to overspending when a new month starts.</p>
+    <div class="ovseg" role="radiogroup" aria-label="When a pot goes over">${OVER_MODES.map(([k, n]) => `<button type="button" role="radio" aria-checked="${k === mode}" class="${k === mode ? 'on' : ''}" data-overmode="${k}">${n}</button>`).join('')}</div>
+    <p class="hint" style="margin:8px 0 0">${{ ask: 'A card on Home asks on the first day of each month.', carry: 'Overspending comes off next month’s budget.', cover: 'Overspending is covered from your savings, emergency fund first, and you get a note.', let: 'Overspending is never carried. Your pots will then show more than you really have.' }[mode]}</p></section>`;
 }
 function startCard() {
   if (!GLOBAL || !state.startList || state.startList.hidden || state.demo) return '';
@@ -6819,7 +6918,7 @@ function feedbackCard() {
   </section>`;
 }
 function feedbackText(note) {
-  const v = `WDMMG${GLOBAL ? ' World' : ''} ${APP_VERSION[0]}${APP_VERSION[1] ? ', built ' + APP_VERSION[1] : ''}${APP_VERSION[2] ? ' (' + APP_VERSION[2] + ')' : ''}`;
+  const v = `WDMMG ${APP_VERSION[0]}${APP_VERSION[1] ? ', built ' + APP_VERSION[1] : ''}${APP_VERSION[2] ? ' (' + APP_VERSION[2] + ')' : ''}`;
   return `${note.trim()}\n\n— ${v} · ${tab} · ${innerWidth}×${innerHeight}`;
 }
 async function feedbackSend() {
@@ -6892,7 +6991,7 @@ function setupCycleHtml() {
 }
 function setupSplitHtml() {
   const { s, pSum, sSum, opening } = setupVars();
-  return `
+  return overModeCard() + `
     <section class="card">
       <h2>Monthly split</h2>
       <p class="hint tip">Share of the money left after fixed costs. Must add up to 100%.</p>
@@ -7041,7 +7140,7 @@ function renderSetup() {
 }
 // The version, pressed faintly into the bottom of Setup like an engraving. Tap it five times for the build details.
 let engraveTaps = 0, engraveAt = 0;
-const engraving = () => `<button class="engrave" data-act="engrave" aria-label="Version ${esc(APP_VERSION[0])}"><span>WDMMG${GLOBAL ? ' WORLD' : ''}</span><b>${esc(APP_VERSION[0])}</b></button>`;
+const engraving = () => `<button class="engrave" data-act="engrave" aria-label="Version ${esc(APP_VERSION[0])}"><span>WDMMG</span><b>${esc(APP_VERSION[0])}</b></button>`;
 function engraveTap() {
   const now = Date.now(); engraveTaps = now - engraveAt < 800 ? engraveTaps + 1 : 1; engraveAt = now;
   if (engraveTaps < 5) return;
@@ -7081,7 +7180,7 @@ function launchShortcut(a) {
   setTimeout(() => { const el = document.getElementById('inAmount'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 60);
 }
 function render() {
-  if (view === 'app') thingsSync();
+  if (view === 'app') { thingsSync(); overSync(); }
   const r = withMemo(renderNow);
   if (launchAdd && view === 'app' && state && state.setup && !unlocking) { const a = launchAdd; launchAdd = null; setTimeout(() => launchShortcut(a), 0); }
   return r;
@@ -7466,6 +7565,8 @@ document.addEventListener('click', (e) => {
     armedExp = null; save(); toast('Expense deleted'); return rerenderKeepingPanel();
   }
   const thp = e.target.closest('[data-themepick]');
+  const ovm = e.target.closest('[data-overmode]');
+  if (ovm) { state.settings.overMode = ovm.dataset.overmode === 'ask' ? null : ovm.dataset.overmode; save(); return render(); }
   const cop = e.target.closest('[data-colorpick]');
   if (cop) { state.settings.color = cop.dataset.colorpick === WORLD_COLORS[0][0] ? null : cop.dataset.colorpick; save(); return render(); }
   const tpk = e.target.closest('[data-tipspick]');
@@ -7626,6 +7727,10 @@ document.addEventListener('click', (e) => {
     case 'tourNext': if (tourStep < TOUR.length - 1) { tourStep++; return render(); } // fall through on the last card
     case 'tourSkip': sheetOpen = false; tourStep = 0; render(); if (!state.settings.tourSeen) { state.settings.tourSeen = true; save(); toast('All set. Add your first payment to start.'); } return;
     case 'demoStart': state = sampleState(); save(); view = 'app'; tab = 'home'; detail = null; returning = true; window.scrollTo(0, 0); return render();
+    case 'overCover': case 'overCarry': case 'overLet': { const d = overResolve(t.dataset.act === 'overCover' ? 'cover' : t.dataset.act === 'overLet' ? 'let' : 'carry'); render();
+      if (d) toast(d.how === 'cover' ? `${fmtN(d.g)} covered from savings` : d.how === 'let' ? 'Let go. This month starts clean.' : 'Taken from this month'); return; }
+    case 'planUse': { const C = planCheck(); if (C) { freezePastSplit(); state.settings.percents = C.next; } state.planCheck = { at: isoOf(new Date()), used: true }; save(); render(); return toast('New plan from this month'); }
+    case 'planKeep': state.planCheck = { at: isoOf(new Date()), used: false }; save(); return render();
     case 'demoEnd': state = freshState(); save(); obStep = 1; obRentDone = null; obRentLater = false; view = 'onboard'; window.scrollTo(0, 0); return render();
     case 'pinCancel': view = 'app'; entry = ''; first = ''; lockMsg = ''; return render();
     case 'startShow': if (state.startList) state.startList.hidden = false; else state.startList = { seen: [] }; save(); tab = 'home'; detail = null; return render();
