@@ -1022,6 +1022,12 @@ nav div.three .npill { width: calc((100% - 20px) / 3); }
 .hbar.open .hmid i { transform: rotate(180deg); }
 .hrange { font-size: 12px; font-weight: 500; color: var(--muted); }
 .hdays { justify-self: end; background: var(--green); color: var(--surface); border-radius: 999px; padding: 6px 11px; font: 700 13px/1 var(--font); white-space: nowrap; }
+.gear { justify-self: end; width: 36px; height: 36px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); display: grid; place-items: center; padding: 0; }
+.actrow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: inherit; }
+.sdone { justify-self: end; border: 0; background: none; color: var(--green); font: 600 16px/1 var(--font); padding: 8px 6px; }
+.actday { margin-top: 18px; } .acthd { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 6px 6px; } .actlist.card { margin-top: 0; padding: 2px 16px; }
+.actrow:first-of-type { border-top: 0; } .actrow .sw { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.actrow .n { font-weight: 600; } .actrow .m { font-size: 12px; color: var(--muted); } .actrow .a { margin-left: auto; font-family: var(--mono); white-space: nowrap; } .actrow .a.in { color: var(--green); }
 .hdays.off { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--muted); }
 .hbar .hnav { display: none; justify-content: center; margin-top: 8px; background: none; }
 .hbar.open .hnav { display: flex; }
@@ -1417,7 +1423,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.7","5 Dec 2026","7255d1a"];
+const APP_VERSION = ["v0.8","5 Dec 2026","01616e9"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -2978,10 +2984,12 @@ function billsTicker() {
 }
 let view = 'lock';
 let tab = 'home';
-const TABS = ['home', 'invest', 'goals', 'setup'];
+// Layout B (Edd, 5 Dec 2026): Home, Activity, Invest (only when investing), Goals. Settings opens from a gear in the
+// top bar on the phone; the laptop keeps it in the bar.
+const TABS = GLOBAL ? ['home', 'activity', 'invest', 'goals', 'setup'] : ['home', 'invest', 'goals', 'setup'];
 // Everyone version: the Invest tab shows only for people who invest (a share of the split, or investing entries).
 const investUsed = () => !GLOBAL || state.settings.percents.investing > 0 || (state.itx || []).length > 0 || (state.openingInvest || 0) > 0;
-const tabsNow = () => TABS.filter((t) => t !== 'invest' || investUsed());
+const tabsNow = () => TABS.filter((t) => (t !== 'invest' || investUsed()) && !(GLOBAL && t === 'setup' && !isDesk()));
 // ---------- pay cycles ----------
 // A cycle is named after the month it starts in and runs from the reset day to the day before the next one,
 // e.g. with the 13th: "2026-10" is 13 Oct to 12 Nov.
@@ -4126,6 +4134,36 @@ function moneyCard(MP) {
     ${investUsed() ? kv('Counts toward money covers your life', 'what is in your brokerage only', fmtN(MP.fi)) : ''}
     <p class="hint tip" style="margin:10px 0 0">Calculated figures come from your income, split, spending and moves. The app cannot see your bank, so check them against it now and then. Only portfolio values are entered by you.</p></section>`;
 }
+// ---------- Activity (layout B, 5 Dec 2026): every payment of a pay month in one list, newest first, with search ----------
+let actKey = null, actKind = 'all';
+function actRows(k) {
+  const m = state.months[k] || {}, rows = [], start = isoOf(cycleRange(k)[0]);
+  (m.expenses || []).forEach((e) => rows.push({ kind: e.g < 0 ? 'in' : 'out', iso: e.iso || start, n: e.note || potName(e.pot), sub: potName(e.pot) + (e.cover ? ' · from savings' : ''), pot: e.pot, g: -e.g }));
+  (m.income || []).forEach((e) => rows.push({ kind: 'in', iso: e.iso || start, n: e.label || 'Money in', sub: isOnePot(e) ? 'into ' + potName(e.pot) : 'Money in', pot: 'breakdown', g: e.g }));
+  (m.moves || []).forEach((x) => rows.push({ kind: 'move', iso: x.iso || start, n: x.note || `${potName(x.from)} → ${potName(x.to)}`, sub: `${potName(x.from)} → ${potName(x.to)}`, pot: SPEND.includes(x.to) ? x.to : x.from, g: 0, mv: x.g }));
+  return rows.sort((a, b) => (a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : 0));
+}
+function renderActivity() {
+  const now = nowCycle(), k = actKey || now, rows = actRows(k).filter((x) => actKind === 'all' || x.kind === actKind);
+  const days = {}; rows.forEach((x) => { (days[x.iso] = days[x.iso] || []).push(x); });
+  const col = (x) => (x.kind === 'in' ? 'var(--green)' : x.kind === 'move' ? 'var(--muted)' : potColor[x.pot] || 'var(--muted)');
+  const amt = (x) => (x.kind === 'move' ? `<span class="a">${fmtN(x.mv)}</span>` : `<span class="a${x.g > 0 ? ' in' : ''}">${x.g > 0 ? '+' : '−'}${fmtN(Math.abs(x.g))}</span>`);
+  const row = (x) => `<button class="actrow" data-pot="${x.pot}" data-q="${esc((x.n + ' ' + x.sub + ' ' + fmtN(Math.abs(x.g || x.mv))).toLowerCase())}"><i class="sw" style="background:${col(x)}"></i><span><span class="n">${esc(x.n)}</span><br><span class="m">${esc(x.sub)}</span></span>${amt(x)}</button>`;
+  $app.innerHTML = `${pageBar('Activity')}
+    <div class="monthnav" style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px"><button class="btn plain sm" data-actmon="-1">‹</button><b>${esc(cycleLabel(k))}</b><button class="btn plain sm" data-actmon="1" ${k >= now ? 'disabled' : ''}>›</button></div>
+    <section class="card" style="padding:10px 14px"><input id="actQ" type="search" placeholder="Search shops, notes, amounts" aria-label="Search this month" autocomplete="off" style="width:100%;height:40px;padding:0 12px;box-sizing:border-box"></section>
+    <div class="ovseg" role="group" aria-label="Show" style="margin:2px 2px 12px">${[['all', 'All'], ['out', 'Spending'], ['in', 'Money in'], ['move', 'Moves']].map(([v, t]) => `<button type="button" class="${actKind === v ? 'on' : ''}" data-actkind="${v}">${t}</button>`).join('')}</div>
+    ${rows.length ? Object.keys(days).map((d) => `<div class="actday"><div class="acthd">${dLong(d)}</div><section class="card actlist">${days[d].map(row).join('')}</section></div>`).join('')
+      : `<section class="card"><p class="hint" style="margin:0">${actKind === 'all' ? 'Nothing logged in this pay month yet. Tap + on Home to add a payment.' : 'Nothing of this kind in this pay month.'}</p></section>`}
+    <p class="hint" id="actNone" style="display:none;text-align:center">No match in this pay month.</p>
+    <section class="card"><button class="btn plain sm" data-act="actDetail" style="width:100%">${esc(monLong(k))} in detail ›</button></section>`;
+}
+// Search hides rows in place, so typing never loses the keyboard.
+function actFilter(q) {
+  q = q.trim().toLowerCase(); let any = false;
+  document.querySelectorAll('.actday').forEach((d) => { let on = 0; d.querySelectorAll('.actrow').forEach((x) => { const ok = !q || x.dataset.q.includes(q); x.style.display = ok ? '' : 'none'; on += ok; }); d.style.display = on ? '' : 'none'; any = any || on > 0; });
+  const nm = document.getElementById('actNone'); if (nm) nm.style.display = any || !q ? 'none' : '';
+}
 function renderGoals() {
   const nowKey = nowCycle(), L = buildLedger(state, nowKey, nowCycle()), gs = goalStats(state, L, nowKey);
   const keys = gs.series.map((x) => x.key), vals = gs.series.map((x) => x.v);
@@ -4356,13 +4394,13 @@ const openSpecials = () => (state.settings.specials || []).filter((x) => !x.end)
 // are swapped in whatever the app draws (a watcher on the page).
 {
   // Edd's own app keeps his name for money lent (nxtdoor Bank).
-  Object.assign(POT_NAMES, { rent: 'Rent fund', everyday: 'Day-to-day', fun: 'Treat yourself', buffer: 'Steady pay', yearly: 'Yearly bills', debt: 'Money you owe' }, GLOBAL ? { lent: 'Owed to you' } : {});
+  Object.assign(POT_NAMES, { rent: 'Rent fund', everyday: 'Day-to-day', fun: 'Treat yourself', buffer: 'Steady pay', yearly: 'Yearly bills', debt: 'Money you owe' }, GLOBAL ? { lent: 'The Lending Desk' } : {});
   Object.assign(SUB_NAMES, { general: 'Other savings', big: 'Saving up for' });
   Object.assign(SHORT, { rent: 'Rent fund', everyday: 'Day-to-day', fun: 'Treat yourself', buffer: 'Steady pay', yearly: 'Yearly bills', debt: 'You owe', general: 'Other savings', big: 'Saving up for' });
-  if (GLOBAL) SHORT.lent = 'Owed to you';
+  if (GLOBAL) SHORT.lent = 'Lending Desk';
 }
 const PLAIN = [['Rent practice', 'Rent fund'], ['Everyday spending', 'Day-to-day'], ['Fun money', 'Treat yourself'], ['Income buffer', 'Steady pay'], ['Yearly costs', 'Yearly bills'],
-  ['Money lent', 'Owed to you'], ['General savings', 'Other savings'], ['Big purchases', 'Saving up for'], ['This cycle', 'This pay month'], ['Where you stand', 'What you have'],
+  ['General savings', 'Other savings'], ['Big purchases', 'Saving up for'], ['This cycle', 'This pay month'], ['Where you stand', 'What you have'],
   ['Grade so far', 'Month score'], ['Months covered', 'Months you could cover'], ['Money covers your life', 'Free to choose'], ['Brokerage', 'Investment account'],
   ['Profit and loss', 'Gained or lost'], ['Special pots', 'Extra pots']];
 const PLAIN_RE = (() => { const all = []; PLAIN.forEach(([a, b]) => { all.push([a, b]); all.push([a[0].toLowerCase() + a.slice(1), b[0].toLowerCase() + b.slice(1)]); });
@@ -4375,7 +4413,7 @@ function plainWords(root) {
   root.querySelectorAll('[aria-label], [placeholder]').forEach((e) => ['aria-label', 'placeholder'].forEach((a) => { const v = e.getAttribute(a); if (v && PLAIN_RE.re.test(v)) { PLAIN_RE.re.lastIndex = 0; e.setAttribute(a, v.replace(PLAIN_RE.re, (m) => PLAIN_RE.map.get(m))); } PLAIN_RE.re.lastIndex = 0; }));
 }
 if (typeof MutationObserver !== 'undefined') new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(plainWords))).observe(document.documentElement, { childList: true, subtree: true });
-const RENAMABLE = ['groceries', 'everyday', 'fun', 'savings', 'investing', 'emergency', 'travel', 'general', 'big'];
+const RENAMABLE = ['groceries', 'everyday', 'fun', 'savings', 'investing', 'emergency', 'travel', 'general', 'big', 'lent'];
 const NAME0 = {}, SHORT0 = {};
 RENAMABLE.forEach((k) => { NAME0[k] = POT_NAMES[k] || SUB_NAMES[k]; SHORT0[k] = SHORT[k]; });
 function applyPotNames() {
@@ -4394,6 +4432,7 @@ function potNamesCard() {
       <p class="hint tip">Call your pots what makes sense to you. Leave a name empty to go back to the original. Only the name changes: the money and history stay as they are.</p>
       <div class="label" style="margin-top:12px">Spending</div>${['groceries', 'everyday', 'fun'].map(row).join('')}
       <div class="label" style="margin-top:12px">Saving</div>${['savings', 'emergency', 'travel', 'general', 'big', 'investing'].map(row).join('')}
+      <div class="label" style="margin-top:12px">Money you've lent</div>${row('lent')}
     </section>`;
 }
 const shortName = (k) => SHORT[k] || ((specialOf(k) || yItem(k) || {}).name || k).slice(0, 11);
@@ -5101,7 +5140,7 @@ function loansBody() {
         <div><div class="label">Paid back</div><div class="num">${fmtN(L.backAll)}</div></div>
       </div>
       <div class="ppbtns" style="margin-top:14px"><button class="btn sm" data-lend="">Lend money</button><button class="btn plain sm" data-act="splitBill">Split a bill</button></div>
-      <p class="hint tip" style="margin:10px 0 0">Split a bill: only your share counts as spending, and each person's share waits here until they pay you. The money leaves the pot you lend from and goes back into a pot when you're paid back. Money lent out isn't counted in your 100k until it's back.</p>
+      <p class="hint tip" style="margin:10px 0 0">Split a bill: only your share counts as spending, and each person's share waits here until they pay you. The money leaves the pot you lend from and goes back into a pot when you're paid back. ${investUsed() ? "Money you've lent isn't counted in your 100k until it's back." : "Money you've lent isn't counted in what you have until it's back."}</p>
     </section>
     ${L.rows.length ? `<section class="card"><h2>People</h2>${L.rows.map(person).join('')}</section>` : ''}`;
 }
@@ -5440,7 +5479,7 @@ function sheetHtml() {
   </div></div>`;
 }
 // Split a bill (1 Nov 2026): you paid the whole amount, so the pot drops by all of it. Your share is an expense; their
-// share is money lent to them (a move to nxtdoor Bank / Owed to you), which comes back when they pay you.
+// share is money lent to them (a move to nxtdoor Bank / The Lending Desk), which comes back when they pay you.
 // Several people: "Kasia, Tomek" or "Kasia and Tomek". Even = everyone (you too) pays the same, any odd grosz is
 // yours; They pay all = shared between them; Custom = what EACH of them owes.
 const splitNames = (t) => { const seen = new Set(); return String(t || '').split(/,|&|\band\b/i).map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())); };
@@ -5764,7 +5803,7 @@ function renderBreakdown() {
       <span class="sw" style="background:${potColor.yearly}"></span>
       <span class="dc-t"><span class="pp-name">Yearly costs</span><span class="hint">${Y.n ? `${fmt(Y.saved)} saved · nothing set aside this month` : 'Insurance, a phone plan, anything once a year'}</span></span>
       <span class="chev" aria-hidden="true">›</span></button>`; })()}
-    ${(() => { const L = loanSummary(); return `<button class="card debtcard${selPot === 'lent' ? ' on' : ''}" data-sel="lent" aria-label="Open ${POT_NAMES.lent}k">
+    ${(() => { const L = loanSummary(); return `<button class="card debtcard${selPot === 'lent' ? ' on' : ''}" data-sel="lent" aria-label="Open ${POT_NAMES.lent}">
       <span class="sw" style="background:${potColor.lent}"></span>
       <span class="dc-t"><span class="pp-name">${POT_NAMES.lent}</span><span class="hint">${L.out ? `${fmt(L.out)} still owed to you · ${L.owing} ${L.owing === 1 ? 'person' : 'people'}` : 'Nobody owes you anything'}</span></span>
       <span class="chev" aria-hidden="true">›</span></button>`; })()}
@@ -6770,6 +6809,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.start) return startGo(t.dataset.start);
 });
 document.addEventListener('input', (e) => { if (e.target.id === 'obPay') { state.settings.planPay = toG(e.target.value) || 0; saveLocal(); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'actQ') actFilter(e.target.value); });
 document.addEventListener('change', (e) => { if (e.target.id === 'obRentLater') { obRentLater = e.target.checked; render(); } if (['obtPrice', 'obtBy', 'obtName'].includes(e.target.id)) obwThingDraft(); if (e.target.id === 'gradePaySw') { state.settings.gradePay = e.target.checked; save(); render(); } });
 
 // ---------- backup ----------
@@ -6984,20 +7024,24 @@ function homeBar(key, now, days) {
   const pill = key === now ? (days > 0 ? `${days}d left` : 'Last day') : key < now ? 'Done' : 'Ahead';
   return `<div class="top hbar${hbarOpen ? ' open' : ''}">
     <div class="hrow"><div class="mark">${MARK}</div>
-      <button class="hmid" data-act="hbar" aria-expanded="${hbarOpen}" aria-label="Change month"><span class="hmon">${cursor.toLocaleString('en-GB', { month: 'long' })}${cursor.getFullYear() !== new Date().getFullYear() ? ' ' + cursor.getFullYear() : ''} <i aria-hidden="true">⌄</i></span><span class="hrange">${esc(cycleLabel(key).replace(/ 20\d\d/, ''))}</span></button>
-      <div class="hdays${key === now ? '' : ' off'}">${pill}</div></div>
+      <button class="hmid" data-act="hbar" aria-expanded="${hbarOpen}" aria-label="Change month"><span class="hmon">${cursor.toLocaleString('en-GB', { month: 'long' })}${cursor.getFullYear() !== new Date().getFullYear() ? ' ' + cursor.getFullYear() : ''} <i aria-hidden="true">⌄</i></span><span class="hrange">${esc(cycleLabel(key).replace(/ 20\d\d/, ''))}${gearOn() ? ' · ' + pill : ''}</span></button>
+      ${gearOn() ? gearBtn() : `<div class="hdays${key === now ? '' : ' off'}">${pill}</div>`}</div>
     <div class="monthnav hnav"><button data-act="prev" aria-label="Previous month">‹ ${mon(-1)}</button>${key !== now ? '<button class="hnow" data-act="hnow">This month</button>' : ''}<button data-act="next" aria-label="Next month">${mon(1)} ›</button></div>
   </div>`;
 }
 // Every other tab gets the same slim glass bar as Home: the logo, and the page's name in the middle (31 Oct 2026).
 // iPhone-style large title (Edd's pick, 2 Nov 2026): a big page name under the bar, which hands over to the bar's
 // small title once you scroll past it.
-const pageBar = (t) => `<div class="top pbar"><div class="hrow"><div class="mark">${MARK}</div><div class="pmid" aria-hidden="true">${t}</div><div></div></div></div><h1 class="bigt">${t}</h1>`;
+const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+const gearOn = () => GLOBAL && !isDesk();
+const gearBtn = () => `<button class="gear" data-tab="setup" aria-label="Settings">${GEAR}</button>`;
+let setupFrom = 'home';
+const pageBar = (t) => `<div class="top pbar"><div class="hrow"><div class="mark">${MARK}</div><div class="pmid" aria-hidden="true">${t}</div>${!gearOn() ? '<div></div>' : tab !== 'setup' ? gearBtn() : `<button class="sdone" data-tab="${setupFrom}">Done</button>`}</div></div><h1 class="bigt">${t}</h1>`;
 addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 44), { passive: true });
 const bigTitle = (t, sub) => `<div class="ltop"><h1 class="ltitle">${t}</h1>${sub ? `<div class="lsub">${esc(sub)}</div>` : ''}</div>`;
 const navIcon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const NAV_ICONS = { home: navIcon('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'), invest: navIcon('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'),
-  goals: navIcon('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'), setup: navIcon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') };
+  activity: navIcon('<path d="M4 6h16M4 12h16M4 18h10"/>'), goals: navIcon('<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>'), setup: navIcon('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') };
 const standalone = () => !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 // Everyone version, test round: testers write a note and send it with their phone's own share menu (WhatsApp,
 // Messages, email...) to whoever gave them the app. The app version goes with it. Nothing else is sent.
@@ -7215,7 +7259,7 @@ function renderSetup() {
   const cur = !showAll && setupSec ? secs.find((x) => x.id === setupSec) : null;
   if (setupSec && setupSec !== '*' && !cur) setupSec = null;
   const msg = setupMsg ? `<div class="note" role="status">${esc(setupMsg)}</div>` : '';
-  if (showAll) { $app.innerHTML = `${pageBar('Settings')}${GLOBAL ? feedbackCard() : ''}${secs.map((x) => x.html()).join('')}${msg}${engraving()}`; return; }
+  if (showAll) { $app.innerHTML = `${pageBar('Settings')}${secs.map((x) => x.html()).join('')}${msg}${GLOBAL ? feedbackCard() : ''}${engraving()}`; return; }
   if (cur) {
     $app.innerHTML = `<div class="top pbar"><div class="hrow"><button class="back" data-act="setupBack" aria-label="Back to Settings">‹ Settings</button><div class="pmid" aria-hidden="true">${cur.t}</div><div></div></div></div><h1 class="bigt">${cur.t}</h1>
       <div class="setpage">${cur.html()}</div>${msg}`;
@@ -7228,7 +7272,7 @@ function renderSetup() {
     rows += `<button class="smrow${x.warn ? ' warn' : ''}" data-setsec="${x.id}"><span class="ccic">${navIcon(SETUP_ICON[x.id] || '')}</span><span class="cct"><b>${x.t}</b><span class="ccl">${x.sub}</span></span>${CHEV}</button>`;
   }
   rows += close();
-  $app.innerHTML = `${pageBar('Settings')}${GLOBAL ? feedbackCard() : ''}${rows}${msg}${engraving()}`;
+  $app.innerHTML = `${pageBar('Settings')}${rows}${msg}${GLOBAL ? feedbackCard() : ''}${engraving()}`;
 }
 // The version, pressed faintly into the bottom of Setup like an engraving. Tap it five times for the build details.
 let engraveTaps = 0, engraveAt = 0;
@@ -7292,13 +7336,15 @@ function renderNow() {
   if (tab === 'invest' && (isDesk() || !investUsed())) tab = 'home'; // the laptop has no Invest tab: Investing opens in its side panel
   if (view === 'app' && !state.setup) view = 'onboard';
   if (view === 'onboard') { renderOnboard(); return; }
-  if (tab === 'home') { if (detail === 'breakdown') renderBreakdown(); else if (detail === 'report') renderReport(); else if (detail) renderDetail(); else renderHome(); } else if (tab === 'invest') renderInvest(); else if (tab === 'goals') renderGoals(); else renderSetup();
+  if (tab === 'home') { if (detail === 'breakdown') renderBreakdown(); else if (detail === 'report') renderReport(); else if (detail) renderDetail(); else renderHome(); } else if (tab === 'invest') renderInvest(); else if (tab === 'activity') renderActivity(); else if (tab === 'goals') renderGoals(); else renderSetup();
   const n = document.createElement('nav');
   const nb = (t, name) => `<button data-tab="${t}" ${tab === t ? 'aria-current="page"' : ''}>${NAV_ICONS[t]}<span>${name}</span></button>`;
-  n.innerHTML = `<div${investUsed() ? '' : ' class="three"'}><i class="npill" style="--i:${tabsNow().indexOf(tab)}" aria-hidden="true"></i>${nb('home', 'Home')}${isDesk() || !investUsed() ? '' : nb('invest', 'Invest')}${nb('goals', 'Goals')}${nb('setup', 'Setup')}</div>`;
+  if (GLOBAL) { const T = tabsNow().filter((t) => t !== 'invest' || !isDesk()), at = T.indexOf(tab), NM = { home: 'Home', activity: 'Activity', invest: 'Invest', goals: 'Goals', setup: 'Settings' };
+    n.innerHTML = `<div${T.length === 3 ? ' class="three"' : ''}>${at < 0 ? '' : `<i class="npill" style="--i:${at}" aria-hidden="true"></i>`}${T.map((t) => nb(t, NM[t])).join('')}</div>`; }
+  else n.innerHTML = `<div${investUsed() ? '' : ' class="three"'}><i class="npill" style="--i:${tabsNow().indexOf(tab)}" aria-hidden="true"></i>${nb('home', 'Home')}${isDesk() || !investUsed() ? '' : nb('invest', 'Invest')}${nb('goals', 'Goals')}${nb('setup', 'Setup')}</div>`;
   $app.appendChild(n);
   if (state.demo) { const db = document.createElement('div'); db.className = 'demobar'; db.innerHTML = `<span>Sample money. Nothing here is yours.</span><button class="btn sm" data-act="demoEnd">Make it mine</button>`; const tp = $app.querySelector('.top'); if (tp) tp.after(db); else $app.prepend(db); }
-  if (tab === 'home' && (!detail || detail === 'breakdown' || SPEND.includes(detail))) {
+  if ((tab === 'home' && (!detail || detail === 'breakdown' || SPEND.includes(detail))) || (tab === 'activity' && !detail)) {
     const f = document.createElement('div');
     f.innerHTML = `<button class="fab" data-act="addPick" aria-label="Add">${PLUS}</button>`;
     $app.appendChild(f.firstChild);
@@ -7370,6 +7416,7 @@ function pageSlide(dir, change) {
 // Changing tab. Tabs are equals, so nothing slides sideways: the white pill glides to the new tab, the old page
 // fades out quickly and the new one fades in with a small rise. The + button stays where it is.
 function tabGo(t) {
+  if (t === 'setup' && tab !== 'setup') setupFrom = tabsNow().includes(tab) ? tab : 'home';
   if (t === 'setup' && setupSec && setupSec !== '*') { setupSec = null; if (tab === 'setup' && !detail) { window.scrollTo(0, 0); return render(); } }
   if (t === 'home' && homeMore) { homeMore = false; if (tab === 'home' && !detail) { window.scrollTo(0, 0); return render(); } }
   const from = tabsNow().indexOf(tab), to = tabsNow().indexOf(t);
@@ -7721,6 +7768,10 @@ document.addEventListener('click', (e) => {
     const donor = SPEND.filter((p) => p !== k).sort((x, y) => available(y) - available(x))[0];
     return openMove(available(donor) > 0 ? donor : 'general', k, need);
   }
+  const am = e.target.closest('[data-actmon]');
+  if (am) { const k = addMonths(actKey || nowCycle(), +am.dataset.actmon); actKey = k >= nowCycle() ? null : k; window.scrollTo(0, 0); return render(); }
+  const ak = e.target.closest('[data-actkind]');
+  if (ak) { actKind = ak.dataset.actkind; return render(); }
   const pot = e.target.closest('[data-pot]');
   if (pot && !e.target.closest('.sheet')) return openPot(pot.dataset.pot);
   const t = e.target.closest('button');
@@ -7800,6 +7851,7 @@ document.addEventListener('click', (e) => {
     case 'thingCancel': thingAdding = false; return render();
     case 'thingMore': thingAdding = false; setupSec = 'savings'; return tabGo('setup');
     case 'thingsGo': return tabGo('goals');
+    case 'actDetail': { const [y, m] = (actKey || nowCycle()).split('-').map(Number); cursor = new Date(y, m - 1, 1); tab = 'home'; detail = null; homeMore = true; window.scrollTo(0, 0); return render(); }
     case 'moreOpen': homeMore = true; window.scrollTo(0, 0); return render();
     case 'moreBack': homeMore = false; window.scrollTo(0, 0); return render();
     case 'setupBack': setupSec = null; window.scrollTo(0, 0); return render();

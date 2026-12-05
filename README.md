@@ -1,35 +1,41 @@
 # WDMMG
 
-Where Did My Money Go: a simple budgeting app that splits each payment into pots. This repo serves the app on GitHub Pages.
+**Where Did My Money Go.**
+Your money had a great weekend. Let's find out where.
 
-**Open the app:** https://eddnxtdoor.github.io/WDMMG/
+Pay comes in. It splits into pots. You see what's left. That's it.
 
-## Install it on your phone
+👉 **https://eddnxtdoor.github.io/WDMMG/**
 
-It's a web app, so there's no app store. You add it to your home screen from the browser, and after that it opens full screen and works offline like any other app.
+## Install
 
-**Android (Chrome)**
-1. Open the link above in **Chrome**. If you tapped it inside another app such as WhatsApp or Instagram, choose "Open in Chrome" first.
-2. Tap the **⋮** menu (top right), then **Install app** (on some phones it's **Add to Home screen**, then **Install**).
-3. The WDMMG icon appears on your home screen. Open it from there from now on.
+No app store. No account. Two taps.
 
-**iPhone and iPad (Safari)**
-1. Open the link above in **Safari**. Other browsers on iPhone can't install it.
-2. Tap the **Share** button (the square with an arrow), scroll down, and tap **Add to Home Screen**.
-3. Tap **Add**. Open the app from the new home-screen icon from now on.
+**Android:** open the link in **Chrome** › **⋮** › **Install app**.
+**iPhone:** open the link in **Safari** › **Share** › **Add to Home Screen**.
+**Computer:** Chrome or Edge › install icon in the address bar.
 
-**Computer (Chrome or Edge)**: open the link and click the install icon at the right of the address bar.
+Opened it inside WhatsApp or Instagram? Open in your browser first. Trust me.
 
-The app updates itself: when you open it online, it picks up the latest version.
+It updates itself. You don't have to do anything.
 
 ## Your data
 
-- Everything you enter stays **on your phone, in that browser**. There's no account and no server, and nothing is sent anywhere. Your figures are never stored in this repo.
-- Because of that, **only a backup file can bring your data back** if you lose the phone, clear the browser, or uninstall the app. The app reminds you to make one.
-- **Make a backup:** Setup › Backup and import › **Download backup**. Keep the file somewhere safe, such as Google Drive, iCloud or email it to yourself.
-- **Move to a new phone:** install the app on the new phone, then tap **I have a backup file** on the first screen (or Setup › Backup and import) and pick your backup file.
-- On iPhone, the home-screen app and Safari keep separate data, so always open it from the home-screen icon.
+Stays on your phone. Not on a server. Not with me. Not anywhere.
 
-## For developers
+Which means: lose the phone, lose the money diary. **Make a backup.**
+⚙️ › Backup and import › **Download backup**. Stick it in Drive, iCloud or your email.
 
-The files here are built from the main project by `tools/build.js`, so don't edit them by hand.
+New phone? Install, tap **I have a backup file**, done.
+
+iPhone: always open it from the home-screen icon. Safari keeps its own separate copy.
+
+## Found something?
+
+⚙️ › **Send feedback**. Be honest. It can take it.
+
+---
+
+Made by [Eddnxtdoor](https://github.com/Eddnxtdoor). Solid app. Not legendary. Solid.
+
+<sub>Files here are built by `tools/build.js`. Don't edit by hand.</sub>
