@@ -1,8 +1,8 @@
-# WDMMG 🪐
+# WDMMG
 
-Where Did My Money Go: a simple budgeting app that splits each payment into pots. This repo serves the everyone version on GitHub Pages.
+Where Did My Money Go: a simple budgeting app that splits each payment into pots. This repo serves the app on GitHub Pages.
 
-**Open the app:** https://eddnxtdoor.github.io/Eddnxtdoor-wdmmg-world/
+**Open the app:** https://eddnxtdoor.github.io/WDMMG/
 
 ## Install it on your phone
 

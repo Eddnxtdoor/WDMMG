@@ -1130,6 +1130,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obcard { margin-top: 18px; }
 .ovcard .ovbtn { width: 100%; margin-top: 8px; text-align: left; } .ovcard .ovbtn small { display: block; }
 .ovseg { display: flex; flex-wrap: wrap; gap: 6px; } .ovseg button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: 600 13px var(--font); min-height: 38px; }
+.obvary { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; } .obvary > span { font: 600 14px var(--font); } .obvary .ovseg { flex-wrap: nowrap; } .obvary .ovseg button { flex: 1; }
 .ovseg button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .plcard .plrow { padding: 8px 0; border-bottom: 1px solid var(--line); } .plcard .plrow:last-of-type { border: 0; } .plcard .row2 { display: flex; justify-content: space-between; }
 .plcard .plto { color: var(--fill, var(--green)); } .plcard .bar { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); margin: 6px 0 2px; overflow: hidden; } .plcard .bar i { display: block; height: 100%; border-radius: 6px; background: var(--fill, var(--green)); } .plcard .bar i.dover { background: var(--warn); }
@@ -1144,6 +1145,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obgoal small { display: block; font-weight: 400; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
 .obgoal[aria-pressed="true"] { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--green); }
 .obpay { font-size: 26px !important; font-weight: 800; }
+.obcard .field:has(.obpay) { grid-template-columns: 1fr 150px; }
+.obpay { width: 100%; box-sizing: border-box; }
 .obsum .row { justify-content: space-between; padding: 5px 0; }
 .obstack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; margin-bottom: 8px; }
 .obstack i { transition: flex-grow .35s ease; min-width: 0; }
@@ -1414,7 +1417,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.6","5 Dec 2026","5fd3736"];
+const APP_VERSION = ["v0.7","5 Dec 2026","7255d1a"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -1988,14 +1991,21 @@ function gradeMonth(st, key, L) {
   const planned = goalPart(c.sub) + c.pots.rent + c.pots.investing;
   const moving = planned > 0 ? clamp01(moved / (0.9 * planned)) : moved > 0 ? 1 : 0;
   const parts = { spending, moving, saving, income, debt: debtScore };
-  const areas = AREAS.map((a) => ({ ...a, score: parts[a.key], got: Math.round(parts[a.key] * a.pts) }));
+  // Thin month (3-month test, 5 Dec 2026): when less than half the usual split income came in, Money made is left
+  // out and the other 90 points count as 100, so one cause (low pay) does not cost points in every area at once.
+  const thin = avg > 0 && earned < 0.5 * avg;
+  // Edd, 5 Dec 2026: the grade judges where the money went, not how much came in. Money made and the extra-income
+  // bonus are left out (the recap still says if you made more or less than usual). Edd's old edition keeps the rule above.
+  const areas = AREAS.map((a) => ({ ...a, score: parts[a.key], got: Math.round(parts[a.key] * a.pts), skip: ((GLOBAL && !st.settings.gradePay) || thin) && a.key === 'income', hide: GLOBAL && !st.settings.gradePay && a.key === 'income' }));
+  const counted = areas.filter((x) => !x.skip), base = Math.round(counted.reduce((a, x) => a + x.got, 0) * 100 / counted.reduce((a, x) => a + x.pts, 0));
   // Bonus: up to 5 points for one-pot payments, 1 point per 5% of your usual split income (the same 3 cycles as above).
   const oneTotal = c.oneTotal || 0, bonus = avg > 0 ? Math.min(5, Math.floor(oneTotal * 20 * prev.length / prevSum)) : 0;
-  const score = Math.min(100, areas.reduce((a, x) => a + x.got, 0) + bonus);
+  const score = Math.min(100, base + (GLOBAL && !st.settings.gradePay ? 0 : bonus));
   const letter = LETTERS.find(([min]) => score >= min)[1];
-  const sorted = areas.slice().sort((a, b) => b.score - a.score);
-  const bonusApplied = Math.max(0, Math.min(bonus, 100 - areas.reduce((a, x) => a + x.got, 0)));
-  return { key, score, letter, bonus, bonusApplied, areas, total: c.total, saved, savedRule, invAlloc, invCredit, invRule, invHold: !!m.investHold, moved, before, best: sorted[0], worst: sorted[sorted.length - 1], firstMonth: !prev.length };
+  const sorted = counted.slice().sort((a, b) => b.score - a.score);
+  const noPay = GLOBAL && !st.settings.gradePay;
+  const bonusApplied = noPay ? 0 : Math.max(0, Math.min(bonus, 100 - base));
+  return { key, score, letter, bonus, bonusApplied, areas, total: c.total, saved, savedRule, invAlloc, invCredit, invRule, invHold: !!m.investHold, moved, before, best: sorted[0], worst: sorted[sorted.length - 1], firstMonth: !prev.length, thin, earned, usual: avg, prevN: prev.length };
 }
 
 // ---------- goal ----------
@@ -3338,7 +3348,7 @@ function renderReport() {
         <div><div class="label">${key === nowCycle() ? 'This cycle so far' : 'Cycle grade'}</div>
         <div class="lc-val num" style="font-size:26px">${g ? g.score + '/100' : 'No grade'}</div>
         <p class="hint" style="margin:2px 0 0">${g ? GRADE_TEXT[g.letter] : 'Add income for this month to see a grade.'}</p></div></div>
-      ${g ? `<div style="margin-top:14px">${g.areas.map((a) => `<div class="area"><div class="area-top"><span>${a.name}${a === g.best && a.score >= 0.8 ? '<span class="pill good">strength</span>' : ''}${a === g.worst && a.score < 0.8 ? '<span class="pill weak">needs work</span>' : ''}</span><span class="num">${a.got}/${a.pts}</span></div>
+      ${g ? `<div style="margin-top:14px">${g.areas.filter((a) => !a.hide).map((a) => `<div class="area"><div class="area-top"><span>${a.name}${a === g.best && a.score >= 0.8 ? '<span class="pill good">strength</span>' : ''}${a === g.worst && a.score < 0.8 ? '<span class="pill weak">needs work</span>' : ''}</span><span class="num">${a.skip ? 'thin month, not counted' : a.got + '/' + a.pts}</span></div>
         <div class="meter ${a.score >= 0.8 ? '' : a.score >= 0.5 ? 'warn' : 'over'}"><i style="width:${Math.round(a.score * 100)}%"></i></div></div>`).join('')}${bonusRow(g)}</div>` : ''}
       ${g && g.firstMonth ? '<p class="hint" style="margin:10px 0 0">First paid month, so money made gets full marks until there is a past month to compare with.</p>' : ''}
     </section>
@@ -3416,7 +3426,7 @@ function gSheetBody(g) {
       <div class="dcstats"><div><div class="label">Income</div><div class="num">${fmtN(c.total)}</div></div><div><div class="label">Spent</div><div class="num">${fmtN(spent)}</div></div><div><div class="label">Saved</div><div class="num">${fmtN(g.saved)}</div></div></div>
     </section>
     <section class="card"><h2>Where the points came from</h2>
-      ${g.areas.map((a) => `<div class="area"><div class="area-top"><span>${a.name}</span><span class="num">${a.got}/${a.pts}</span></div><div class="meter ${a.score >= 0.8 ? '' : a.score >= 0.5 ? 'warn' : 'over'}"><i style="width:${Math.round(a.score * 100)}%"></i></div></div>`).join('')}${bonusRow(g)}
+      ${g.areas.filter((a) => !a.hide).map((a) => `<div class="area"><div class="area-top"><span>${a.name}</span><span class="num">${a.skip ? 'thin month, not counted' : a.got + '/' + a.pts}</span></div><div class="meter ${a.score >= 0.8 ? '' : a.score >= 0.5 ? 'warn' : 'over'}"><i style="width:${Math.round(a.score * 100)}%"></i></div></div>`).join('')}${bonusRow(g)}
     </section>`;
 }
 function gFill(dir) { return withMemo(() => gFillNow(dir)); }
@@ -3512,6 +3522,8 @@ function moneyPicture() {
   return { cash, cashTotal, spending, yearly, lent, billsDue, brokerage: B.brokerage, brokerageEst: B.estimated, lastVal: B.lastVal, debt, assets, netWorth: assets - debt,
     ess: E.total, essNoDebt, emergencyMonths: E.total ? sb.emergency / E.total : 0, cashMonths: E.total ? cashTotal / E.total : 0, fi: B.brokerage, fiTarget: essNoDebt * 12 * 25, B };
 }
+// The Rent fund only shows while it holds money or they are getting ready to pay rent (not once rent is a bill).
+const rentShown = () => !!rentPlan(state).bal || (!!state.settings.rentTarget && !state.settings.graduated);
 const growthRate = () => { const g = state.settings.growthBp; return Number.isFinite(g) && g >= 0 && g <= 2000 ? g / 10000 : 0.05; };
 function ladder() {
   const nk = nowCycle(), L = buildLedger(state, nk, nk), gs = goalStats(state, L, nk), E = essentials(), ess = E.total, MP = moneyPicture();
@@ -3522,7 +3534,9 @@ function ladder() {
     { n: '6 months covered', t: ess * 6, why: 'A full safety net', mk: '6m', have },
     { n: HOME + ' 100,000', t: GOAL, why: 'Your first big milestone', mk: '100k', have },
     { n: 'Money covers your life', t: MP.fiTarget, why: 'Investments big enough to pay your costs (counts only what is in your brokerage)', mk: 'free', have: fiHave, fi: true },
-  ].sort((a, b) => a.t - b.t);
+  // 3-month test (5 Dec 2026): the 100k and 'money covers your life' stages are for people who invest. Everyone else
+  // gets the three safety-net stages.
+  ].filter((x) => investUsed() || !['100k', 'free'].includes(x.mk)).sort((a, b) => a.t - b.t);
   const cur = ess ? st.findIndex((x) => x.have < x.t) : 0;
   const idx = cur < 0 ? st.length : cur;
   const prog = (i) => { const x = st[i], prev = i && !x.fi ? st[i - 1].t : 0; return Math.max(0, Math.min(1, (x.have - prev) / Math.max(1, x.t - prev))); };
@@ -3560,6 +3574,8 @@ function freedomGauge(Ld) {
   return g + '</svg>';
 }
 function ladderList(Ld) {
+  // Before any costs are known every stage is 0.00 and would read as reached: just name the stages.
+  if (!Ld.ess) return `<div class="lad">${Ld.st.map((x, i) => `<div class="lrung"><div class="ldot">${i + 1}</div><div><div class="lt">${x.n}</div><div class="lm">works out after your first month</div></div></div>`).join('')}</div>`;
   return `<div class="lad">${Ld.st.map((x, i) => {
     const cls = i < Ld.idx ? 'done' : i === Ld.idx ? 'now' : '';
     return `<div class="lrung ${cls}"><div class="ldot">${i < Ld.idx ? '✓' : i + 1}</div><div>
@@ -3631,12 +3647,14 @@ function recapSlides(P) {
   const lt = leftToSpend(now), dial = () => { const R = 70, W = 11, C = 2 * Math.PI * R, arc = .75, v = lt.budget > 0 ? Math.max(0, Math.min(1, lt.left / lt.budget)) : 0;
     return `<svg viewBox="0 0 160 140" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc} ${C}" transform="rotate(135 80 80)"/><circle class="fg" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc * v} ${C}" transform="rotate(135 80 80)"/><text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">${lt.left < 0 ? 'short' : 'to spend'}</text><text x="80" y="98" text-anchor="middle" font-size="22" font-weight="800">${fmtN(Math.abs(lt.left))}</text></svg>`; };
   const [nsW, nsF] = fmtN(Math.abs(ns)).split('.');
+  // Edd's line (5 Dec 2026, #6) for a month whose overspend was covered from savings.
+  const covG = SPEND.reduce((t, p) => t + coverIn(state.months[P] || {}, p), 0);
   const budAll = pots.reduce((t, x) => t + Math.max(0, x.budget), 0), cycDays = Math.round((b - a) / 864e5) + 1, quietBad = best.g > 0 && ('DEF'.includes(g.letter) || (budAll > 0 && best.g > (budAll * 7) / Math.max(7, cycDays)));
   return [
     pv(`${name} · ${range}`, `${ring(g.score / 100)}<div class="bigL">${g.letter}</div>`, gLine,
       `${g.score} points · ${GRADE_SHORT[g.letter]}${gp ? ` · ${g.score >= gp.score ? '+' : ''}${g.score - gp.score} on ${monName(PP)}` : ''}`),
     pv('Saved', `<div><div class="bign num">${ns < 0 ? '−' : ''}${nsW}<small>.${nsF}</small></div>${inc > 0 && ns > 0 ? `<div class="kbar"><i style="width:${Math.min(100, kept)}%"></i></div><div class="lbl">${kept}% of your income, kept</div>` : ''}</div>`,
-      ns >= 0 ? 'Put away. Future you says thanks.' : 'Came out of savings. Future you noticed.', `${sgnN(ns)}${inc > 0 && ns > 0 ? ` · ${kept}% of your income` : ''}`),
+      ns >= 0 ? (covG ? 'Bit of a mess. Still saved. We’ll take it.' : 'Put away. Future you says thanks.') : 'Came out of savings. Future you noticed.', `${sgnN(ns)}${inc > 0 && ns > 0 ? ` · ${kept}% of your income` : ''}${covG ? ` · ${fmtN(covG)} went to covering the overspend` : ''}${g.usual > 0 ? ` · made ${fmtN(g.earned)}${g.earned < 0.85 * g.usual ? `, less than ${g.prevN === 1 ? 'last month' : 'usual'}` : g.earned > 1.15 * g.usual ? `, more than ${g.prevN === 1 ? 'last month' : 'usual'}` : ''}` : ''}`),
     pv('Where your spending went', spentAll > 0 ? `<div>${donut()}<div class="leg">${pots.map((x) => `<span><i style="background:${potColor[x.p]}"></i>${potName(x.p)} <b class="num">${fmtN(x.spent)}</b></span>`).join('')}</div></div>` : ring(0, '<text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">spent</text><text x="80" y="96" text-anchor="middle" font-size="20" font-weight="800">0.00</text>'),
       topLine, pots.map((x) => x.budget > 0 ? `${potName(x.p)} ${Math.round((x.spent / x.budget) * 100)}% of budget` : x.budget < 0 || (x.budget === 0 && x.spent > 0) ? `${potName(x.p)} started below zero` : '').filter(Boolean).join(' · ')),
     pv('Best week', `<div class="sbars">${weeks.map((w, i) => `<div class="${w === best ? 'hi' : ''}" style="height:${Math.max(4, Math.round((w.g / maxW) * 100))}%">${w === best ? `<em class="num">${fmtN(w.g)}</em>` : ''}<small>wk ${i + 1}</small></div>`).join('')}</div>`,
@@ -3712,9 +3730,9 @@ function progressBits(Ld, MP) {
   const bar = (f, lab) => `<span class="meter hbar" role="img" aria-label="${lab}"><i style="width:${Math.max(1.5, Math.min(100, f * 100))}%"></i></span>`;
   const sn = Ld.ess ? Ld.months / nxM : 0;
   const html = `<div class="hp1"><div class="hrow2"><span class="n">Months covered</span><span class="num hbig">${Ld.ess ? monthsTxt(Ld.months) : '–'} <small>of ${nxM} months</small></span></div>${bar(sn, Math.round(sn * 100) + '% of the way to ' + nxM + ' months')}
-      <div class="m">${Ld.ess ? `${fmtN(Math.max(0, nx.t - nx.have))} to go. ` : ''}Counts Emergency fund, General savings, Rent practice and Investing.</div></div>
-    <div class="hp1"><div class="hrow2"><span class="n">Money covers your life</span><span class="num hbig">${fip == null ? '–' : (fip * 100).toFixed(1) + '%'}</span></div>${bar(fip || 0, fip == null ? 'not worked out yet' : (fip * 100).toFixed(1) + '% of the way')}
-      <div class="m">${fip == null ? 'Add your costs to see this.' : `Brokerage ${fmtN(MP.fi)} of ${fmtN(MP.fiTarget)}: 25 years of your costs, a rule of thumb. About ${Ld.when(fi)} at your pace.`}</div></div>
+      <div class="m">${Ld.ess ? `${fmtN(Math.max(0, nx.t - nx.have))} to go. ` : ''}Counts Emergency fund, General savings${rentShown() ? ', ' + POT_NAMES.rent : ''}${investUsed() ? ' and Investing' : ''}.</div></div>
+    ${!fi ? '' : `<div class="hp1"><div class="hrow2"><span class="n">Money covers your life</span><span class="num hbig">${fip == null ? '–' : (fip * 100).toFixed(1) + '%'}</span></div>${bar(fip || 0, fip == null ? 'not worked out yet' : (fip * 100).toFixed(1) + '% of the way')}
+      <div class="m">${fip == null ? 'Add your costs to see this.' : `Brokerage ${fmtN(MP.fi)} of ${fmtN(MP.fiTarget)}: 25 years of your costs, a rule of thumb. About ${Ld.when(fi)} at your pace.`}</div></div>`}
     <button class="btn plain sm hgo" data-tab="goals">Open Goals</button>`;
   return { html, line: Ld.ess ? `Months covered: ${monthsTxt(Ld.months)} of ${nxM}` : 'Add income to see your progress' };
 }
@@ -4090,14 +4108,14 @@ function moneyCard(MP) {
     <div class="label" style="margin:10px 0 2px">Cash you can reach</div>
     ${kv('Emergency fund', MP.cash.emergency < 0 ? 'below zero: a shortfall, not cash' : mo(MP.emergencyMonths), fmtN(MP.cash.emergency), 'calculated', MP.cash.emergency < 0 ? 'negv' : '')}
     ${kv('Other savings', 'General, Travel, Big purchases and special pots', fmtN(MP.cash.other), 'calculated')}
-    ${kv('Rent practice', MP.cash.rent < 0 ? 'below zero: a shortfall, not cash' : '', fmtN(MP.cash.rent), 'calculated', MP.cash.rent < 0 ? 'negv' : '')}
+    ${!rentShown() ? '' : kv(POT_NAMES.rent, MP.cash.rent < 0 ? 'below zero: a shortfall, not cash' : '', fmtN(MP.cash.rent), 'calculated', MP.cash.rent < 0 ? 'negv' : '')}
     ${MP.cash.buffer ? kv('Income buffer', '', fmtN(MP.cash.buffer), 'calculated') : ''}
     ${MP.cash.waiting ? kv('Waiting to move to your brokerage', MP.cash.waiting < 0 ? 'you moved more than you set aside; check where it came from' : 'set aside for investing, still in your bank', fmtN(MP.cash.waiting), 'calculated') : ''}
     ${MP.cash.income ? kv('Investment income in your bank', 'dividends and interest paid to you: yours to keep, spend or reinvest', fmtN(MP.cash.income), 'calculated') : ''}
     ${negBox}
     ${kv('<b>All cash you can reach</b>', mo(MP.cashMonths), `<b>${fmtN(MP.cashTotal)}</b>`)}
     <div class="label" style="margin:14px 0 2px">Not counted as cash</div>
-    ${kv('Brokerage', MP.lastVal ? (MP.brokerageEst ? `your value on ${dLong(MP.lastVal.date)} plus what you logged since` : `as you entered it on ${dLong(MP.lastVal.date)}`) : 'no portfolio value entered yet', fmtN(MP.brokerage), MP.lastVal && !MP.brokerageEst ? 'entered' : 'estimate')}
+    ${!investUsed() ? '' : kv('Brokerage', MP.lastVal ? (MP.brokerageEst ? `your value on ${dLong(MP.lastVal.date)} plus what you logged since` : `as you entered it on ${dLong(MP.lastVal.date)}`) : 'no portfolio value entered yet', fmtN(MP.brokerage), MP.lastVal && !MP.brokerageEst ? 'entered' : 'estimate')}
     ${kv('Spending pots', 'what is left of this cycle’s budget', fmtN(MP.spending), 'calculated')}
     ${MP.yearly ? kv('Yearly costs', 'set aside for bills you know are coming', fmtN(MP.yearly), 'calculated') : ''}
     ${MP.billsDue ? kv('Bills to pay', 'set aside from your pay, counted until you mark them paid', fmtN(MP.billsDue), 'calculated') : ''}
@@ -4105,46 +4123,51 @@ function moneyCard(MP) {
     <div class="label" style="margin:14px 0 2px">Owed and overall</div>
     ${kv('Debt you owe', MP.debt ? '' : 'nothing owed', MP.debt ? '−' + fmtN(MP.debt) : fmtN(0), 'calculated')}
     ${kv('<b>Net worth</b>', 'everything above, less debt', `<b>${fmtN(MP.netWorth)}</b>`)}
-    ${kv('Counts toward money covers your life', 'what is in your brokerage only', fmtN(MP.fi))}
+    ${investUsed() ? kv('Counts toward money covers your life', 'what is in your brokerage only', fmtN(MP.fi)) : ''}
     <p class="hint tip" style="margin:10px 0 0">Calculated figures come from your income, split, spending and moves. The app cannot see your bank, so check them against it now and then. Only portfolio values are entered by you.</p></section>`;
 }
 function renderGoals() {
   const nowKey = nowCycle(), L = buildLedger(state, nowKey, nowCycle()), gs = goalStats(state, L, nowKey);
   const keys = gs.series.map((x) => x.key), vals = gs.series.map((x) => x.v);
+  // Investors chart towards 100k; everyone else towards a full safety net (6 months covered).
+  const L6 = investUsed() ? null : ladder().st.find((x) => x.mk === '6m'), CG = L6 && L6.t > 0 ? L6.t : GOAL, CGL = L6 && L6.t > 0 ? '6 months covered' : '100k';
   let proj = null, ckeys = keys.slice();
   if (gs.eta && keys.length) {
     const n = Math.min(120, monthsBetween(keys[keys.length - 1], gs.eta));
     for (let i = 1; i <= n; i++) ckeys.push(addMonths(keys[keys.length - 1], i));
-    proj = [{ i: keys.length - 1, v: vals[vals.length - 1] }, { i: ckeys.length - 1, v: Math.min(GOAL, vals[vals.length - 1] + gs.pace * n) }];
+    proj = [{ i: keys.length - 1, v: vals[vals.length - 1] }, { i: ckeys.length - 1, v: Math.min(CG, vals[vals.length - 1] + gs.pace * n) }];
   }
   const bal = savingsBalances();
+  // Goals follow what they asked for help with (5 Dec 2026): 'Save for something' puts Things to buy first.
+  const thingsFirst = (state.settings.goals || []).includes('save');
   $app.innerHTML = `
     ${pageBar('Goals')}
+    ${thingsFirst ? thingsCard() : ''}
     ${(() => { const Ld = ladder(); return `<section class="card fgcard">
       ${freedomGauge(Ld)}
       <p class="hint" style="text-align:center;margin:0">${!Ld.ess ? 'Add a month of income to see your stages.' : Ld.idx < Ld.st.length ? `Stage ${Ld.idx + 1} of ${Ld.st.length} · ${Ld.st[Ld.idx].n} · ${fmtN(Ld.st[Ld.idx].t - Ld.st[Ld.idx].have)} to go · ${Ld.when(Ld.st[Ld.idx])}` : 'Every stage reached. Money covers your life.'}</p>
     </section>
     <section class="card"><h2>Your stages</h2>${ladderList(Ld)}
       <p class="hint" style="margin:12px 0 0">Your essential costs: ${fmt(Ld.E.total)} a month (${Ld.E.rent ? `rent ${fmtN(Ld.E.rent)}, ` : ''}bills ${fmtN(Ld.E.bills)}${state.settings.graduated ? ' including rent' : ''}, groceries and everyday ${fmtN(Ld.E.food)}${Ld.E.debt ? `, debt ${fmtN(Ld.E.debt)}` : ''}${Ld.E.yearly ? `, yearly costs ${fmtN(Ld.E.yearly)}` : ''}).</p>
-      <p class="hint" style="margin:8px 0 0">Money covers your life: 25 × a year of essential costs ${Ld.E.debt ? `without debt payments (your debts end once paid), so ${fmtN(Ld.MP.essNoDebt)} a month, ${fmtN(Ld.MP.essNoDebt * 12)} a year` : `(${fmtN(Ld.MP.essNoDebt * 12)} a year)`}, a target of ${fmtN(Ld.MP.fiTarget)}. It counts only what is in your brokerage (${fmtN(Ld.MP.fi)}${Ld.MP.brokerageEst ? ', estimated' : ''}). 25 times a year's costs is a common rule of thumb, not a guarantee.</p>
+      ${investUsed() ? `      <p class="hint" style="margin:8px 0 0">Money covers your life: 25 × a year of essential costs ${Ld.E.debt ? `without debt payments (your debts end once paid), so ${fmtN(Ld.MP.essNoDebt)} a month, ${fmtN(Ld.MP.essNoDebt * 12)} a year` : `(${fmtN(Ld.MP.essNoDebt * 12)} a year)`}, a target of ${fmtN(Ld.MP.fiTarget)}. It counts only what is in your brokerage (${fmtN(Ld.MP.fi)}${Ld.MP.brokerageEst ? ', estimated' : ''}). 25 times a year's costs is a common rule of thumb, not a guarantee.</p>
       <p class="hint" style="margin:8px 0 0">Dates use what you really added recently, ${fmtN(Ld.gs.pace)} a month${Ld.depPace ? `, and ${fmtN(Ld.depPace)} a month into your brokerage` : ''}. Growth of ${(growthRate() * 100).toFixed(1)}% a year is applied only to money in your brokerage. This is an assumption you can change, not a forecast.</p>
       <form id="growthForm" class="row" style="margin-top:8px"><input id="growthPct" class="f1" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="${(growthRate() * 100).toFixed(1)}" aria-label="Yearly growth assumption in percent"><button class="btn plain sm" type="submit">Set growth %</button></form>
-      ${(() => { const R = invReturns(invPerf(state)); return R.year != null ? `<p class="hint" style="margin:6px 0 0">Your measured yearly rate is ${pctTxt(R.year)} (time-weighted, ${R.days} days). <button class="linkbtn" data-usegrowth="${(R.year * 100).toFixed(1)}">Use it</button></p>` : '<p class="hint" style="margin:6px 0 0">Your own measured rate shows here once your portfolio values cover a year.</p>'; })()}</section>
-    ${thingsCard()}
+      ${(() => { const R = invReturns(invPerf(state)); return R.year != null ? `<p class="hint" style="margin:6px 0 0">Your measured yearly rate is ${pctTxt(R.year)} (time-weighted, ${R.days} days). <button class="linkbtn" data-usegrowth="${(R.year * 100).toFixed(1)}">Use it</button></p>` : '<p class="hint" style="margin:6px 0 0">Your own measured rate shows here once your portfolio values cover a year.</p>'; })()}</section>` : ''}
+    ${thingsFirst ? '' : thingsCard()}
     ${moneyCard(Ld.MP)}`; })()}
     <section class="card">
       <div class="h2row"><h2>Progress</h2><span class="lc-lab" id="goalLab">${keys.length ? monLong(keys[keys.length - 1]) : ''}</span></div>
       <div class="lc-head"><span class="lc-val num" id="goalVal">${fmtN(gs.net)}</span></div>
-      ${keys.length ? lineChart('goalChart', { keys: ckeys, vals, proj, goal: GOAL, label: 'Progress to 100k', valEl: 'goalVal', labEl: 'goalLab', rest: [fmtN(gs.net), monLong(keys[keys.length - 1])] }) : '<div class="empty">Nothing to chart yet.</div>'}
+      ${keys.length ? lineChart('goalChart', { keys: ckeys, vals, proj, goal: CG, label: 'Progress to ' + CGL, valEl: 'goalVal', labEl: 'goalLab', rest: [fmtN(gs.net), monLong(keys[keys.length - 1])] }) : '<div class="empty">Nothing to chart yet.</div>'}
       <p class="hint tip" style="margin:6px 0 0">Solid line is what you have. Dotted line is where your pace takes you.</p>
     </section>
     <section class="card">
       <h2>What it is made of</h2>
-      <div class="kv"><div><div class="n">Savings</div><div class="m">Emergency ${fmtK(bal.emergency)} · General ${fmtK(bal.general)} · Rent practice ${fmtK(rentPlan(state).bal)}</div></div><div class="a">${fmtN(gs.sav)}</div></div>
-      <div class="kv"><div><div class="n">Investing</div><div class="m">waiting to be moved plus your brokerage share</div></div><div class="a">${fmtN(gs.inv)}</div></div>
-      <div class="kv" style="opacity:.7"><div><div class="n">Not counted</div><div class="m">Travel ${fmtK(bal.travel)} · Big purchases ${fmtK(bal.big)}. Saved to spend, so left out of the 100k</div></div><div class="a">${fmtN(bal.travel + bal.big)}</div></div>
+      <div class="kv"><div><div class="n">Savings</div><div class="m">Emergency ${fmtK(bal.emergency)} · General ${fmtK(bal.general)}${rentShown() ? ' · ' + POT_NAMES.rent + ' ' + fmtK(rentPlan(state).bal) : ''}</div></div><div class="a">${fmtN(gs.sav)}</div></div>
+      ${investUsed() ? `<div class="kv"><div><div class="n">Investing</div><div class="m">waiting to be moved plus your brokerage share</div></div><div class="a">${fmtN(gs.inv)}</div></div>` : ''}
+      <div class="kv" style="opacity:.7"><div><div class="n">Not counted</div><div class="m">Travel ${fmtK(bal.travel)} · Big purchases ${fmtK(bal.big)}. Saved to spend, so left out of ${investUsed() ? 'the 100k' : 'your safety net'}</div></div><div class="a">${fmtN(bal.travel + bal.big)}</div></div>
     </section>
-    <section class="card">
+    ${investUsed() ? `    <section class="card">
       ${(() => {
         const iv = gs.series.map((x) => x.inv), n = iv.length;
         if (!n) return '<h2>Investments</h2><p class="hint" style="margin:6px 0 10px">Add a month of income and your investing pot shows up here month by month.</p>';
@@ -4155,7 +4178,7 @@ function renderGoals() {
           <p class="hint tip" style="margin:6px 0 0">What the investing pot held at the end of each month.</p>`;
       })()}
       <div class="pp-foot" style="margin-top:12px"><button class="btn plain sm" data-goinv>Open investments ›</button></div>
-    </section>`;
+    </section>` : ''}`;
 }
 
 // ---------- investments screen (opened from the Investing pot or from Goals) ----------
@@ -4757,7 +4780,7 @@ function thingsCard() {
       pill = wait[0] === x ? 'next' : 'in line';
       const r = qd[x.id], yrs = r ? Math.round((monthsBetween(now, r) + 1) / 12) : 0;
       line = !r ? '<span class="slow">waiting its turn</span>' : yrs > 3 ? `<span class="slow">about ${yrs} years away</span>` : x.by && r > x.by ? `<span class="slow">ready around ${monLong(r)}, after your ${monLong(x.by)} date</span>` : `<span class="ok">ready around ${monLong(r)}</span>`;
-    } else if (!getting) line = '<span class="slow">getting nothing yet</span>';
+    } else if (!getting) line = !monthCalc(now).total ? '<span class="slow">starts with your first pay</span>' : '<span class="slow">getting nothing yet</span>';
     else {
       if (q && x === act) pill = starts ? 'starts next pay day' : 'saving now';
       if (x.by) {
@@ -6092,7 +6115,7 @@ function renderHome() {
         return `<div class="label">Income this month</div><div class="big num">${fmt(c.total)}</div>
           <div class="sub num">${c.total ? `${fmt(c.toSplit)} left to split after ${offTop(c)}` : 'Add a payment below to split it into your pots.'}</div>`; })()}
     </section>`;
-  const noteHtml = `${desk ? overCard() + planCard() + startCard() : ''}${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
+  const noteHtml = `${desk ? overCard() + planCard() + (gradePayAsk() ? gradePayCard(true) : '') + startCard() : ''}${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
   const ringHtml = desk
     ? `<section class="card dring"><h2 style="margin:0">Where it goes</h2><p class="hint tip" style="margin:4px 0 0">Click a slice or a tag to open that pot</p>
       ${tagChart(items, { select: true, selected: deskPot, label: 'Income split by pot', cn: 'Income', cb: fmtN(c.total), cs: HOME })}</section>`
@@ -6157,7 +6180,7 @@ function renderHome() {
   $app.innerHTML = `
     ${homeBar(key, now, days)}
     ${dHero}
-    ${overCard()}${planCard()}${startCard()}
+    ${overCard()}${planCard()}${gradePayAsk() ? gradePayCard(true) : ''}${startCard()}
     ${homeTilesTop(key, MP)}
     ${noteHtml}
     ${alertsFor(key, 'red')}
@@ -6415,7 +6438,12 @@ function obNext() {
 // leave and come back to) and money apps (ask about money, not settings). Three questions, then the person sees
 // their own month in money and nudges it. The PIN is offered at the end and can wait. A "Getting started" card on
 // Home replaces the four-slide tour. The pay typed here only draws the plan: it is never saved as income.
-const OBW_STEPS = ['welcome', 'goal', 'pay', 'bills', 'plan', 'pin'];
+const OBW_ALL = ['welcome', 'goal', 'thing', 'pay', 'bills', 'plan', 'pin'];
+// 'What are you saving for?' (5 Dec 2026) only shows for people who picked 'Save for something'.
+const obwSteps = () => OBW_ALL.filter((k) => k !== 'thing' || ((state && state.settings && state.settings.goals) || []).includes('save'));
+const OBW_THINGS = ['Phone', 'Trip', 'Laptop', 'Car', 'Gift'];
+// The tagline under 'What are you saving for?' (Edd picks the final words).
+const OBW_THING_LINE = 'Treat yourself. Eventually.'; // Edd picked, 5 Dec 2026 (with the 'impulse buying' line below)
 const OBW_GOALS = [
   ['run', 'Stop running out before payday', 'See what you can spend each day'],
   ['save', 'Save for something', 'A phone, a trip, a car'],
@@ -6431,7 +6459,7 @@ const obwLeft = () => Math.max(0, (state.settings.planPay || 0) - obwBills());
 const obwInvest = () => (state.settings.goals || []).includes('grow');
 const obwPots = () => POT_ORDER.filter((k) => (k !== 'rent' || state.settings.percents.rent > 0) && (k !== 'investing' || obwInvest() || state.settings.percents.investing > 0));
 function renderOnboardW() {
-  const s = state.settings, st = OBW_STEPS[obStep], n = OBW_STEPS.length - 2; // welcome and PIN have no step number
+  const s = state.settings, st = obwSteps()[obStep], n = obwSteps().length - 2; // welcome and PIN have no step number
   const goals = s.goals || [];
   const money = (g) => `<b class="num">${esc(fmt(g))}</b>`;
   if (st === 'welcome') {
@@ -6453,7 +6481,7 @@ function renderOnboardW() {
       <div class="obwbtns"><button class="btn" data-ob="pin">Set a PIN</button><button class="btn plain" data-ob="finish">Not now</button></div></div>`;
     return;
   }
-  const OBW_IC = { goal: CC_ICONS.prog[1], pay: CC_ICONS.cycle[1], bills: SETUP_ICON.bills, plan: SETUP_ICON.split };
+  const OBW_IC = { thing: CC_ICONS.prog[1], goal: CC_ICONS.prog[1], pay: CC_ICONS.cycle[1], bills: SETUP_ICON.bills, plan: SETUP_ICON.split };
   const head = (t, sub, ic) => `<div class="top obtop"><div class="mark">${MARK}</div><div class="label">Step ${obStep} of ${n}</div></div>
     <div class="obbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${obStep}"><i style="width:${(obStep / n) * 100}%"></i></div>
     <div class="obhead"><span class="obic" style="--ic:${ic}">${navIcon(OBW_IC[st])}</span><h1 class="obt">${t}</h1><p class="obsub">${sub}</p></div>`;
@@ -6463,11 +6491,23 @@ function renderOnboardW() {
     body = head('What do you want help with?', 'Pick any. It decides what you see first, nothing else.', 'var(--green)')
       + `<div class="obgoals" role="group" aria-label="What you want help with">${OBW_GOALS.map(([k, t, d]) => `<button type="button" class="obgoal" data-obgoal="${k}" aria-pressed="${goals.includes(k)}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`
       + nav('Next');
+  } else if (st === 'thing') {
+    const t = s.obThing || {}, need = t.target && t.by ? Math.ceil(t.target / Math.max(1, monthsBetween(nowCycle(), t.by))) : 0;
+    body = head('What are you saving for?', OBW_THING_LINE, '#34C759')
+      + `<div class="inchips" style="margin:14px 2px 0">${OBW_THINGS.map((x) => `<button type="button" class="inchip" data-obthing="${x}">${x}</button>`).join('')}</div>
+      <section class="card obcard"><div class="field"><label for="obtName">What is it?</label><input id="obtName" type="text" placeholder="iPhone" value="${esc(t.name || '')}"></div>
+        <div class="field"><label for="obtPrice">Price (${HOME})</label><input id="obtPrice" type="number" inputmode="decimal" min="0" step="1" value="${t.target ? t.target / 100 : ''}"></div>
+        <div class="field"><label for="obtBy">By when? (optional)</label><input id="obtBy" type="month" min="${addMonths(nowCycle(), 1)}" value="${t.by || ''}"></div></section>
+      ${need ? `<section class="card obsum"><div class="row"><span>You need</span><b class="num">${esc(fmt(need))} a month</b></div><p class="hint" style="margin:6px 0 0"><b>It's not impulse buying if you plan it.</b> It comes out of your ${esc(POT_NAMES.savings)} pot, and your plan in two screens shows if it is enough.</p></section>` : ''}
+      <div class="obnav"><button class="btn plain" data-ob="back">Back</button><button class="btn" data-ob="next">Next</button></div>
+      <button class="linkbtn" data-ob="skipthing" style="display:block;margin:10px auto 0">Skip for now</button>`;
   } else if (st === 'pay') {
     body = head('How much do you get paid?', 'What lands in your account each month, after tax. A rough number is fine. It only draws your plan: you add the real payment when it comes.', '#0A84FF')
-      + `<section class="card obcard"><div class="field"><label for="obPay">Take-home pay (${HOME})</label><input id="obPay" class="obpay num" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="${s.planPay ? s.planPay / 100 : ''}"></div>
+      + `<section class="card obcard"><div class="obvary"><span>Is it about the same every month?</span><div class="ovseg" role="group" aria-label="Is your pay about the same every month?">${[['same', 'About the same'], ['varies', 'It changes']].map(([k, t]) => `<button type="button" data-obvary="${k}" aria-pressed="${(s.payVaries ? 'varies' : s.payVaries === false ? 'same' : '') === k}" class="${(s.payVaries ? 'varies' : s.payVaries === false ? 'same' : '') === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <div class="field"><label for="obPay">${s.payVaries ? 'Take-home pay in a usual month' : 'Take-home pay'} (${HOME})</label><input id="obPay" class="obpay num" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="${s.planPay ? s.planPay / 100 : ''}"></div>
         ${curField()}
-        <div class="field"><label for="cycleDay">Day you usually get paid</label><input id="cycleDay" type="number" inputmode="numeric" min="1" max="28" step="1" value="${cycleDay()}"></div></section>`
+        <div class="field"><label for="cycleDay">Day you usually get paid</label><input id="cycleDay" type="number" inputmode="numeric" min="1" max="28" step="1" value="${cycleDay()}"></div></section>
+      ${s.payVaries ? `<section class="card obsum"><p class="hint" style="margin:0"><b>We'll even it out.</b> 10% of each payment fills a ${esc(POT_NAMES.buffer)} pot until it holds one usual month. Then it pays you the same every month, and whatever comes in refills it. You can stop it in Setup.</p></section>` : ''}`
       + nav('Next');
   } else if (st === 'bills') {
     const have = new Set((s.fixed || []).map((f) => f.name.toLowerCase()));
@@ -6487,6 +6527,8 @@ function renderOnboardW() {
         ${ks.map((k) => `<div class="obpot"><span><i class="sw" style="background:${potColor[k]}"></i>${esc(POT_NAMES[k])}<small>${pct(s.percents[k])}</small></span>
           <span class="obstep"><button type="button" data-obpct="${k}:-500" aria-label="Less to ${esc(POT_NAMES[k])}" ${s.percents[k] < 500 ? 'disabled' : ''}>−</button><b class="num">${L ? esc(fmtN(Math.round(L * s.percents[k] / 10000))) : pct(s.percents[k])}</b><button type="button" data-obpct="${k}:500" aria-label="More to ${esc(POT_NAMES[k])}">+</button></span></div>`).join('')}
         ${sum === 10000 ? '' : `<div class="sum num bad">Total ${pct(sum)} (needs to be 100%)</div>`}
+        ${s.obThing && s.obThing.target && L ? (() => { const T = s.obThing, per = Math.floor(L * s.percents.savings / 10000 * (s.sub.big || 0) / 10000), need = T.by ? Math.ceil(T.target / Math.max(1, monthsBetween(nowCycle(), T.by))) : 0;
+          return `<p class="hint" style="margin-top:10px"><b>${esc(T.name)}:</b> about ${esc(fmtN(per))} a month from this plan${need ? (per >= need ? `, enough for ${esc(monLong(T.by))}` : `, needs ${esc(fmtN(need))}. Tap + on ${esc(POT_NAMES.savings)} to get closer`) : per ? `, ready around ${esc(monLong(addMonths(nowCycle(), Math.ceil(T.target / per))))}` : ''}.</p>`; })() : ''}
         <p class="hint" style="margin-top:10px">${obwInvest() ? `Investing gets its own tab. Tap − on ${esc(POT_NAMES.investing)} to put less in.` : 'Not investing for now. You can start any time in Setup › Monthly split.'} You can change all of this later in Setup.</p></section>`
       + nav('Looks good');
   }
@@ -6519,7 +6561,28 @@ function obwRentApply() {
   }
   save(); return true;
 }
+// The thing typed in the walkthrough: null when the boxes are empty, false (with a note) when half filled.
+// Typing keeps a draft, so the 'You need' line can update and Back keeps what was typed.
+function obwThingDraft() {
+  const v = (id) => (document.getElementById(id) || {}).value || '';
+  const name = v('obtName').trim(), target = toG(v('obtPrice')) || 0, by = v('obtBy');
+  state.settings.obThing = Object.assign({ name, target }, by ? { by } : {}); save(); render();
+}
+function obwThingRead() {
+  const v = (id) => (document.getElementById(id) || {}).value || '';
+  const name = v('obtName').trim(), target = toG(v('obtPrice')) || 0, by = v('obtBy');
+  if (!name && !target) return null;
+  if (!name || !(target > 0)) { toast(name ? 'Add a rough price' : 'Give it a name'); return false; }
+  if (by && by <= nowCycle()) { toast('Pick a month after this one'); return false; }
+  return by ? { name, target, by } : { name, target };
+}
 function obwFinish(pin) {
+  // The walkthrough's thing becomes the first thing to buy, saving from this month.
+  const T = (state.settings.goals || []).includes('save') && state.settings.obThing; delete state.settings.obThing;
+  if (T) { const x = { id: 'x' + uid(), name: T.name, target: T.target, share: 10000, start: nowCycle(), shares: [{ from: nowCycle(), s: 10000 }] };
+    if (T.by) x.by = T.by;
+    state.settings.specials = (state.settings.specials || []).concat(x); if (!state.settings.thingsMode) state.settings.thingsMode = 'queue';
+  }
   state.setup = true; state.setupAt = isoOf(new Date()); state.tipsUntil = isoOf(new Date(Date.now() + 14 * 86400000));
   state.startList = { seen: [] }; save(); obStep = 0;
   if (pin) { view = 'lock'; entry = ''; first = ''; lockMsg = ''; return render(); }
@@ -6527,7 +6590,7 @@ function obwFinish(pin) {
   toast('All set. Your Getting started list is on Home.');
 }
 function obNextW(how) {
-  const st = OBW_STEPS[obStep], s = state.settings;
+  const st = obwSteps()[obStep], s = state.settings;
   if (how === 'pin' || how === 'finish') return obwFinish(how === 'pin');
   if (st === 'goal' && (s.goals || []).includes('owe')) s.extras = Object.assign({}, s.extras, { debts: true });
   // Investing only gets a slice (and its tab) when they asked for it: 10% from Savings. Unpicking gives it back.
@@ -6535,7 +6598,16 @@ function obNextW(how) {
     if (obwInvest() && !p.investing) { const m = Math.min(1000, p.savings); p.investing += m; p.savings -= m; }
     else if (!obwInvest() && p.investing) { p.savings += p.investing; p.investing = 0; }
     save(); }
-  if (st === 'pay') { const el = document.getElementById('obPay'); s.planPay = (el && toG(el.value)) || 0; save(); }
+  if (st === 'thing') {
+    if (how === 'skipthing') delete s.obThing;
+    else { const t = obwThingRead(); if (t === false) return; if (t) s.obThing = t; else delete s.obThing; }
+    save(); }
+  if (st === 'pay') { const el = document.getElementById('obPay'); s.planPay = (el && toG(el.value)) || 0;
+    // Pay that changes (3-month test, 5 Dec 2026): start the Steady pay buffer at a usual month's pay. Saying
+    // 'About the same' after all takes it away again (only the walkthrough's own buffer).
+    if (s.payVaries && s.planPay > 0) { s.buffer = { on: true, start: nowCycle(), share: 1000, pays: [{ from: nowCycle(), g: s.planPay }], fromWalk: true }; s.extras = Object.assign({}, s.extras, { buffer: true }); }
+    else if (s.buffer && s.buffer.fromWalk) { delete s.buffer; if (s.extras) delete s.extras.buffer; }
+    save(); }
   if (st === 'bills') { const nm = document.getElementById('bName'), am = document.getElementById('bAmt');
     if (nm && am && nm.value.trim() && toG(am.value) > 0) { toast('Tap Add bill first, or clear the box'); return; }
     if (!obwRentApply()) return; }
@@ -6644,6 +6716,15 @@ function overModeCard() {
     <div class="ovseg" role="radiogroup" aria-label="When a pot goes over">${OVER_MODES.map(([k, n]) => `<button type="button" role="radio" aria-checked="${k === mode}" class="${k === mode ? 'on' : ''}" data-overmode="${k}">${n}</button>`).join('')}</div>
     <p class="hint" style="margin:8px 0 0">${{ ask: 'A card on Home asks on the first day of each month.', carry: 'Overspending comes off next month’s budget.', cover: 'Overspending is covered from your savings, emergency fund first, and you get a note.', let: 'Overspending is never carried. Your pots will then show more than you really have.' }[mode]}</p></section>`;
 }
+// Grade what I earn (Edd, 5 Dec 2026): off unless they turn it on. Asked once on Home after their first recap.
+function gradePayCard(ask) {
+  const on = !!state.settings.gradePay;
+  if (ask) return `<section class="card plcard"><div class="label">Your first recap</div><h2 style="margin:6px 0 4px">Want what you earn in your grade too?</h2>
+    <p class="hint" style="margin:0 0 10px">Your recap already says if you made more or less than usual. This also counts it: 10 of the 100 points, full marks when you make as much as your recent months.</p>
+    <div class="ppbtns"><button class="btn sm" data-gradepay="1">Yes, grade it</button><button class="btn plain sm" data-gradepay="0">No thanks</button></div></section>`;
+  return `<section class="card"><label class="spon"><span><b>Grade what I earn</b><small>${on ? 'Money made counts for 10 of the 100 points, from your second month' : 'Your grade is about where your money went. The recap still says if you made more or less.'}</small></span><input type="checkbox" id="gradePaySw" role="switch" ${on ? 'checked' : ''}></label></section>`;
+}
+const gradePayAsk = () => GLOBAL && state.recapSeen && state.settings.gradePay === undefined && !state.demo;
 function startCard() {
   if (!GLOBAL || !state.startList || state.startList.hidden || state.demo) return '';
   const it = startItems(), d = it.filter((x) => x[2]).length, all = d === it.length;
@@ -6678,15 +6759,18 @@ function sampleState() {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest && e.target.closest('[data-obgoal],[data-obbill],[data-obpct],[data-start]');
+  const t = e.target.closest && e.target.closest('[data-obgoal],[data-obbill],[data-obpct],[data-start],[data-obvary],[data-gradepay],[data-obthing]');
   if (!t) return;
+  if (t.dataset.obthing) { const el = document.getElementById('obtName'); if (el) { el.value = t.dataset.obthing; obwThingDraft(); } return; }
+  if (t.dataset.gradepay) { state.settings.gradePay = t.dataset.gradepay === '1'; save(); toast(state.settings.gradePay ? 'Done. What you earn now counts in your grade.' : 'Fine. Your grade stays about where the money went.'); return render(); }
+  if (t.dataset.obvary) { const s = state.settings, el = document.getElementById('obPay'); if (el) s.planPay = toG(el.value) || 0; s.payVaries = t.dataset.obvary === 'varies'; save(); return render(); }
   if (t.dataset.obgoal) { const s = state.settings, k = t.dataset.obgoal, g = s.goals || []; s.goals = g.includes(k) ? g.filter((x) => x !== k) : g.concat(k); save(); return render(); }
   if (t.dataset.obbill) { const n = document.getElementById('bName'), a = document.getElementById('bAmt'); if (n) n.value = t.dataset.obbill; if (a) { a.focus(); a.click(); } return; }
   if (t.dataset.obpct) { const [k, d] = t.dataset.obpct.split(':'); return obwNudge(k, Number(d)); }
   if (t.dataset.start) return startGo(t.dataset.start);
 });
 document.addEventListener('input', (e) => { if (e.target.id === 'obPay') { state.settings.planPay = toG(e.target.value) || 0; saveLocal(); } });
-document.addEventListener('change', (e) => { if (e.target.id === 'obRentLater') { obRentLater = e.target.checked; render(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'obRentLater') { obRentLater = e.target.checked; render(); } if (['obtPrice', 'obtBy', 'obtName'].includes(e.target.id)) obwThingDraft(); if (e.target.id === 'gradePaySw') { state.settings.gradePay = e.target.checked; save(); render(); } });
 
 // ---------- backup ----------
 // Download everything as one JSON file, spending as a CSV, or put a backup file back.
@@ -6999,7 +7083,7 @@ function setupCycleHtml() {
 }
 function setupSplitHtml() {
   const { s, pSum, sSum, opening } = setupVars();
-  return overModeCard() + `
+  return overModeCard() + (GLOBAL ? gradePayCard() : '') + `
     <section class="card">
       <h2>Monthly split</h2>
       <p class="hint tip">Share of the money left after fixed costs. Must add up to 100%.</p>
