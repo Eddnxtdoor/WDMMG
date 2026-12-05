@@ -1414,7 +1414,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.5","5 Dec 2026","a1ebde2"];
+const APP_VERSION = ["v0.6","5 Dec 2026","5fd3736"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -1424,7 +1424,8 @@ const SUB_NAMES = { emergency: 'Emergency fund', travel: 'Travel', general: 'Gen
 
 function defaultSettings() {
   return {
-    percents: { rent: 1500, groceries: 2000, savings: 2000, investing: 2000, everyday: 1500, fun: 1000 },
+    // 5 Dec 2026 (3-month test): investing starts at 0% for new people; they turn it on by picking 'Start investing'.
+    percents: GLOBAL ? { rent: 1500, groceries: 2000, savings: 3000, investing: 0, everyday: 2000, fun: 1500 } : { rent: 1500, groceries: 2000, savings: 2000, investing: 2000, everyday: 1500, fun: 1000 },
     sub: { emergency: 3500, travel: 2167, general: 2167, big: 2166 },
     fixed: [],
     rentTarget: 0,
@@ -6421,12 +6422,14 @@ const OBW_GOALS = [
   ['owe', 'Pay off what I owe', 'A loan, a card, money from a friend'],
   ['see', 'See where my money goes', 'Your spending by pot and by shop'],
   ['net', 'Build a safety net', 'Months you could get by on savings'],
+  ['grow', 'Start investing', 'Put a little away for the long run'],
 ];
 const OBW_BILLS = ['Rent', 'Phone', 'Internet', 'Streaming', 'Gym', 'Transport'];
 let obRentLater = false;
 const obwBills = () => (state.settings.fixed || []).filter((f) => !f.paused).reduce((a, f) => a + f.g, 0);
 const obwLeft = () => Math.max(0, (state.settings.planPay || 0) - obwBills());
-const obwPots = () => POT_ORDER.filter((k) => k !== 'rent' || state.settings.percents.rent > 0);
+const obwInvest = () => (state.settings.goals || []).includes('grow');
+const obwPots = () => POT_ORDER.filter((k) => (k !== 'rent' || state.settings.percents.rent > 0) && (k !== 'investing' || obwInvest() || state.settings.percents.investing > 0));
 function renderOnboardW() {
   const s = state.settings, st = OBW_STEPS[obStep], n = OBW_STEPS.length - 2; // welcome and PIN have no step number
   const goals = s.goals || [];
@@ -6484,7 +6487,7 @@ function renderOnboardW() {
         ${ks.map((k) => `<div class="obpot"><span><i class="sw" style="background:${potColor[k]}"></i>${esc(POT_NAMES[k])}<small>${pct(s.percents[k])}</small></span>
           <span class="obstep"><button type="button" data-obpct="${k}:-500" aria-label="Less to ${esc(POT_NAMES[k])}" ${s.percents[k] < 500 ? 'disabled' : ''}>−</button><b class="num">${L ? esc(fmtN(Math.round(L * s.percents[k] / 10000))) : pct(s.percents[k])}</b><button type="button" data-obpct="${k}:500" aria-label="More to ${esc(POT_NAMES[k])}">+</button></span></div>`).join('')}
         ${sum === 10000 ? '' : `<div class="sum num bad">Total ${pct(sum)} (needs to be 100%)</div>`}
-        <p class="hint" style="margin-top:10px">Don't invest? Tap − on ${esc(POT_NAMES.investing)} until it is 0. You can change all of this later in Setup.</p></section>`
+        <p class="hint" style="margin-top:10px">${obwInvest() ? `Investing gets its own tab. Tap − on ${esc(POT_NAMES.investing)} to put less in.` : 'Not investing for now. You can start any time in Setup › Monthly split.'} You can change all of this later in Setup.</p></section>`
       + nav('Looks good');
   }
   $app.innerHTML = `<div class="obw">${body}</div>`;
@@ -6527,6 +6530,11 @@ function obNextW(how) {
   const st = OBW_STEPS[obStep], s = state.settings;
   if (how === 'pin' || how === 'finish') return obwFinish(how === 'pin');
   if (st === 'goal' && (s.goals || []).includes('owe')) s.extras = Object.assign({}, s.extras, { debts: true });
+  // Investing only gets a slice (and its tab) when they asked for it: 10% from Savings. Unpicking gives it back.
+  if (st === 'goal') { const p = s.percents;
+    if (obwInvest() && !p.investing) { const m = Math.min(1000, p.savings); p.investing += m; p.savings -= m; }
+    else if (!obwInvest() && p.investing) { p.savings += p.investing; p.investing = 0; }
+    save(); }
   if (st === 'pay') { const el = document.getElementById('obPay'); s.planPay = (el && toG(el.value)) || 0; save(); }
   if (st === 'bills') { const nm = document.getElementById('bName'), am = document.getElementById('bAmt');
     if (nm && am && nm.value.trim() && toG(am.value) > 0) { toast('Tap Add bill first, or clear the box'); return; }
