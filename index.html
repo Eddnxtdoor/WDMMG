@@ -215,14 +215,35 @@ input[type="date"] { min-height: 44px; }
 .lc-lab { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .goalbar { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .18); overflow: hidden; margin-top: 12px; }
 .goalbar i { display: block; height: 100%; background: #fff; border-radius: 7px; }
-#story { position: fixed; inset: 0; z-index: 90; background: linear-gradient(160deg, var(--fill, var(--green)), color-mix(in srgb, var(--fill, var(--green)) 55%, #000)); color: #fff; padding: calc(18px + env(safe-area-inset-top)) 22px 28px; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; animation: fade .25s ease; touch-action: manipulation; }
-#story .sseg { display: flex; gap: 4px; } #story .sseg i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; } #story .sseg i.on b, #story .sseg b { display: block; height: 100%; background: #fff; } #story .sseg i.on b { width: 100%; } #story .sseg i:not(.on) b:not(#sNow) { width: 0; }
-#story .sx { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 16px; }
-#story .sbody { margin-top: 56px; flex: 1; animation: rise .35s ease; } #story .sk { font-size: 14px; opacity: .8; } #story .sh { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1.08; margin: 8px 0 10px; }
-#story .ss { font-size: 16px; opacity: .88; } #story .sgr { display: flex; gap: 16px; align-items: center; margin-top: 26px; font-size: 18px; } #story .sgr .gtile { box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
-#story .spots { display: grid; gap: 18px; margin-top: 26px; } #story .row2 { display: flex; justify-content: space-between; font-size: 16px; } #story .sbar { height: 8px; border-radius: 8px; background: rgba(255,255,255,.22); margin: 6px 0 4px; overflow: hidden; } #story .sbar i { display: block; height: 100%; background: #fff; border-radius: 8px; } #story .spot .ss { font-size: 13px; }
-#story .sbars { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 34px; } #story .sbars div { flex: 1; background: rgba(255,255,255,.25); border-radius: 10px 10px 4px 4px; position: relative; } #story .sbars div.hi { background: #fff; } #story .sbars small { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 11px; opacity: .8; }
-#story .shint { text-align: center; font-size: 12px; opacity: .55; }
+/* Month recap, Poster layout (Edd's pick 5 Dec 2026): a plain white screen (black in dark mode), black type,
+   one big picture in the middle of each card and the line underneath. No coloured background. */
+#story { --sb: #fff; --sf: #111318; position: fixed; inset: 0; z-index: 90; background: var(--sb); color: var(--sf); padding: calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; animation: fade .25s ease; touch-action: manipulation; }
+:root[data-theme="dark"] #story { --sb: #000; --sf: #F5F6F8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #story { --sb: #000; --sf: #F5F6F8; } }
+#story .sseg { display: flex; gap: 4px; } #story .sseg i { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--sf) 18%, transparent); overflow: hidden; } #story .sseg i.on b, #story .sseg b { display: block; height: 100%; background: var(--sf); } #story .sseg i.on b { width: 100%; } #story .sseg i:not(.on) b:not(#sNow) { width: 0; }
+#story .sx { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--sf) 8%, transparent); color: var(--sf); font-size: 16px; }
+#story .sbody { margin-top: 30px; flex: 1; display: flex; flex-direction: column; min-height: 0; animation: rise .35s ease; } #story .sk { font-size: 14px; opacity: .6; }
+#story .shero { flex: 1; display: grid; place-items: center; position: relative; min-height: 0; padding: 12px 0; }
+#story .shero svg { width: min(78vw, 300px, 40vh); height: auto; overflow: visible; }
+#story .sh { font-size: clamp(28px, 8vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; margin: 0 0 8px; text-wrap: balance; }
+#story .ss { font-size: 16px; opacity: .72; }
+#story .tk { stroke: color-mix(in srgb, var(--sf) 10%, transparent); } #story .fg { stroke: var(--sf); } #story svg text { fill: var(--sf); font-family: var(--font); }
+#story .bigL { position: absolute; font-size: min(30vw, 132px, 17vh); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+#story .bign { font-size: clamp(44px, 15vw, 68px); font-weight: 800; letter-spacing: -.04em; line-height: 1; text-align: center; } #story .bign small { font-size: .5em; opacity: .55; }
+#story .kbar { width: min(64vw, 240px); height: 10px; border-radius: 10px; background: color-mix(in srgb, var(--sf) 10%, transparent); margin: 20px auto 8px; overflow: hidden; } #story .kbar i { display: block; height: 100%; border-radius: 10px; background: var(--sf); }
+#story .lbl { font-size: 13px; opacity: .6; text-align: center; }
+#story .leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 16px; font-size: 13px; } #story .leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+#story .sbars { align-self: end; display: flex; align-items: flex-end; gap: 9px; height: min(200px, 30vh); width: 100%; margin-bottom: 22px; } #story .sbars div { flex: 1; background: color-mix(in srgb, var(--sf) 12%, transparent); border-radius: 12px 12px 5px 5px; position: relative; } #story .sbars div.hi { background: var(--sf); } #story .sbars small { position: absolute; top: calc(100% + 5px); left: 0; right: 0; text-align: center; font-size: 11px; opacity: .6; }
+#story .sbars em { position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); background: var(--sf); color: var(--sb); font: 800 12px var(--font); font-style: normal; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+#story .slips { position: relative; width: min(76vw, 280px); aspect-ratio: 1.586; } #story .slips > div { position: absolute; inset: 0; border-radius: 18px; }
+/* The top slip is shaped like a bank card (Edd, 5 Dec 2026): card ratio, a small chip, a soft sheen. Kept quiet on purpose. */
+#story .slips .s0 { z-index: 2; background: linear-gradient(135deg, color-mix(in srgb, var(--sf) 88%, var(--sb)), var(--sf) 55%); color: var(--sb); padding: 18px 20px; display: flex; flex-direction: column; transform: rotate(-4deg); box-shadow: 0 14px 30px -14px rgba(0,0,0,.45); overflow: hidden; }
+#story .slips .s0::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--sb) 14%, transparent) 50%, transparent 60%); pointer-events: none; }
+#story .slips .s1 { background: color-mix(in srgb, var(--sf) 18%, transparent); transform: rotate(2deg) translate(8px, 10px); } #story .slips .s2 { background: color-mix(in srgb, var(--sf) 8%, transparent); transform: rotate(6deg) translate(16px, 20px); }
+#story .slips .chip { width: 34px; height: 25px; border-radius: 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--sb) 55%, var(--sf)), color-mix(in srgb, var(--sb) 30%, var(--sf))); margin: 14px 0 auto; position: relative; } #story .slips .chip::before { content: ''; position: absolute; inset: 7px 0; border-top: 1px solid color-mix(in srgb, var(--sf) 35%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--sf) 35%, transparent); }
+#story .slips .ct { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; opacity: .75; } #story .slips .cn { font-size: 13px; opacity: .75; } #story .slips b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+#story .ghost { position: absolute; font-size: min(42vw, 170px, 22vh); font-weight: 800; letter-spacing: -.05em; opacity: .06; line-height: 1; }
+#story .shint { text-align: center; font-size: 12px; opacity: .45; margin-top: 12px; }
 .sring3 { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--fill, var(--green)); margin: 0 8px 0 3px; animation: sring2 2.4s ease-in-out infinite; }
 .gtile.sprev { opacity: .55; }
 .gtile.sring2 { box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--fill, var(--green)); animation: sring2 2.4s ease-in-out infinite; }
@@ -1109,6 +1130,42 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obt { font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 16px 0 8px; }
 .obsub { font-size: 16px; line-height: 1.45; color: var(--muted); margin: 0; max-width: 34ch; }
 .obcard { margin-top: 18px; }
+
+/* Everyone version: first five minutes (Dec 2026) */
+.obwel { min-height: 88vh; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-top: 30px; }
+.obbig { font-size: 34px; text-align: center; margin-bottom: 18px; }
+.obwbtns { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+.obwbtns .btn { width: 100%; }
+.obgoals { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.obgoal { text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 18px; padding: 13px 16px; font: 600 16px var(--font); cursor: pointer; }
+.obgoal small { display: block; font-weight: 400; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.obgoal[aria-pressed="true"] { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--green); }
+.obpay { font-size: 26px !important; font-weight: 800; }
+.obsum .row { justify-content: space-between; padding: 5px 0; }
+.obstack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; margin-bottom: 8px; }
+.obstack i { transition: flex-grow .35s ease; min-width: 0; }
+.obpot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; }
+.obpot + .obpot { border-top: 1px solid var(--line); }
+.obpot > span:first-child { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.obpot small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.obpot .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.obstep { display: flex; align-items: center; gap: 8px; }
+.obstep b { min-width: 72px; text-align: right; white-space: nowrap; }
+.obstep button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 700 18px var(--font); cursor: pointer; }
+.obstep button:disabled { opacity: .35; }
+.startcard .h2row { margin-bottom: 8px; }
+.stbar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
+.stbar i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .4s ease; }
+.strow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; color: var(--ink); font: 500 15px var(--font); text-align: left; cursor: pointer; }
+.strow + .strow { border-top: 1px solid var(--line); }
+.strow b { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: #fff; }
+.strow span { flex: 1; }
+.strow i { font-style: normal; color: var(--muted); font-size: 20px; }
+.strow.done { cursor: default; }
+.strow.done b { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+.strow.done span { color: var(--muted); text-decoration: line-through; }
+.demobar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--amber-bg); color: var(--ink); border-radius: 18px; padding: 10px 12px 10px 16px; margin: 0 0 12px; font-weight: 600; font-size: 14px; }
+.demobar .btn { flex: none; }
 .obcard .field label { font-size: 15px; }
 .obnav { margin-top: 22px; }
 .obnav .btn { min-width: 120px; min-height: 48px; font-size: 16px; }
@@ -1357,7 +1414,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = false;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v79","4 Nov 2026","0f24465"];
+const APP_VERSION = ["v80","5 Dec 2026","7cf2846"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 const MARK = GLOBAL ? 'WDMMG' + PLANET : 'WDMMG';
 const POT_NAMES = { subs: 'Bills', buffer: 'Income buffer', debt: 'Debt', yearly: 'Yearly costs', lent: GLOBAL ? 'Money lent' : 'nxtdoor Bank', rent: 'Rent practice', groceries: 'Groceries', savings: 'Savings', investing: 'Investing', everyday: 'Everyday spending', fun: 'Fun money' };
@@ -2984,6 +3041,7 @@ function renderLock() {
         <button class="key ghost${tap.key === 'back' ? ' hit' : ''}" data-k="back" aria-label="Delete last digit">Del</button>
       </div>
       ${GLOBAL && !setting ? forgotPinHtml() : ''}
+      ${GLOBAL && setting && state.setup ? '<button class="btn plain sm" data-act="pinCancel" style="margin-top:14px">Not now</button>' : ''}
     </div>`;
   tap = { key: null, idx: -1, digit: '', shake: false };
 }
@@ -3550,14 +3608,38 @@ function recapSlides(P) {
   const pool = weeks.filter((w) => w.full), best = (pool.length ? pool : weeks).slice().sort((x, y) => x.g - y.g)[0], avg = weeks.reduce((t, w) => t + w.g, 0) / Math.max(1, weeks.length), maxW = Math.max(1, ...weeks.map((w) => w.g));
   const places = topPlaces(P), won = (state.chalDone || []).filter((c) => c.ok && c.to >= isoOf(a) && c.to <= isoOf(b)).length;
   const range = `${dShort(a)} – ${dShort(b)}`;
+  // Edd's lines (5 Dec 2026, picked in the Recap Lab: 1E 2C 3D 4C 5D 6D), with the same voice for other results.
+  const gLine = { A: 'An A. Clean. Your bank is proud.', B: 'A B. Respectable. Your bank nodded.', C: 'A C. Fine. Your bank shrugged.',
+    D: 'A D. Rough. Your bank winced.', E: 'An E. Ouch. Your bank looked away.', F: 'An F. Your bank needs a minute.' }[g.letter];
+  const topLine = !top.spent ? 'You barely spent. Literally.' : top.p === 'groceries' ? 'You ate well. Literally.' : top.p === 'fun' ? 'You treated yourself. Literally.' : 'Life happened. Literally.';
+  // The card slide is about the place you went most often, so pick by visits (then by amount), not by amount alone.
+  const pl = places.slice().sort((x, y) => y.n - x.n || y.g - x.g)[0];
+  // Poster layout: key line at the top, one big picture in the middle, Edd's line and the detail at the bottom.
+  const pv = (sk, hero, sh, ss) => `<div class="sk">${sk}</div><div class="shero">${hero}</div><div class="sh">${sh}</div><div class="ss">${ss}</div>`;
+  const ring = (frac, inner) => { const R = 70, W = 9, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, frac)); return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}"/>${f > 0 ? `<circle class="fg" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 80 80)"/>` : ''}${inner || ''}</svg>`; };
+  const inc = monthCalcOf(state, P).total, kept = inc > 0 ? Math.max(0, Math.round((ns / inc) * 100)) : 0;
+  const spentAll = pots.reduce((t, x) => t + x.spent, 0);
+  const donut = () => { const R = 66, W = 22, C = 2 * Math.PI * R; let off = 0; const parts = pots.filter((x) => x.spent > 0);
+    return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}"/>${parts.map((x) => { const l = (C * x.spent) / spentAll, seg = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${potColor[x.p]}" stroke-width="${W}" stroke-dasharray="${Math.max(0, l - (parts.length > 1 ? 3 : 0))} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += l; return seg; }).join('')}<text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">spent</text><text x="80" y="96" text-anchor="middle" font-size="20" font-weight="800">${fmtN(spentAll)}</text></svg>`; };
+  const lt = leftToSpend(now), dial = () => { const R = 70, W = 11, C = 2 * Math.PI * R, arc = .75, v = lt.budget > 0 ? Math.max(0, Math.min(1, lt.left / lt.budget)) : 0;
+    return `<svg viewBox="0 0 160 140" aria-hidden="true"><circle class="tk" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc} ${C}" transform="rotate(135 80 80)"/><circle class="fg" cx="80" cy="80" r="${R}" fill="none" stroke-width="${W}" stroke-linecap="round" stroke-dasharray="${C * arc * v} ${C}" transform="rotate(135 80 80)"/><text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">to spend</text><text x="80" y="98" text-anchor="middle" font-size="22" font-weight="800">${fmtN(lt.left)}</text></svg>`; };
+  const [nsW, nsF] = fmtN(Math.abs(ns)).split('.');
+  const budAll = pots.reduce((t, x) => t + Math.max(0, x.budget), 0), cycDays = Math.round((b - a) / 864e5) + 1, quietBad = best.g > 0 && ('DEF'.includes(g.letter) || (budAll > 0 && best.g > (budAll * 7) / Math.max(7, cycDays)));
   return [
-    `<div class="sk">${name} · ${range}</div><div class="sh">${name} is done</div><div class="sgr"><span class="gtile g-${g.letter}">${g.letter}</span><div><b>${g.score} points</b><div class="ss">${GRADE_SHORT[g.letter]}${gp ? ` · ${g.score >= gp.score ? '+' : ''}${g.score - gp.score} on ${monName(PP)}` : ''}</div></div></div>`,
-    `<div class="sk">Saved</div><div class="sh num">${sgnN(ns)}</div><div class="ss">${nsp == null ? 'Your first full month in the app.' : ns >= nsp ? `${fmtN(ns - nsp)} more than ${monName(PP)}.` : `${fmtN(nsp - ns)} less than ${monName(PP)}.`}</div>`,
-    `<div class="sk">Where your spending went</div><div class="sh">${top.spent ? `Most went on ${potName(top.p)}` : 'Hardly anything spent'}</div><div class="spots">${pots.map((x) => `<div class="spot"><div class="row2"><span>${potName(x.p)}</span><b class="num">${fmtN(x.spent)}</b></div><div class="sbar"><i style="width:${x.budget ? Math.min(100, Math.round((x.spent / x.budget) * 100)) : 0}%"></i></div><div class="ss">${x.budget ? `${Math.round((x.spent / x.budget) * 100)}% of ${fmtN(x.budget)}` : 'no budget'}</div></div>`).join('')}</div>`,
-    `<div class="sk">Best week</div><div class="sh">${dShort(best.from)} – ${dShort(best.to)}</div><div class="ss">${best.g <= 0 ? 'Nothing spent from your pots that week.' : `You spent ${fmtN(best.g)}${avg > 0 && best.g < avg ? `, ${Math.round((1 - best.g / avg) * 100)}% below your usual week` : ''}.`}</div>
-      <div class="sbars">${weeks.map((w, i) => `<div class="${w === best ? 'hi' : ''}" style="height:${Math.max(6, Math.round((w.g / maxW) * 100))}%"><small>wk ${i + 1}</small></div>`).join('')}</div>`,
-    `<div class="sk">Habits</div><div class="sh">${ex.length} thing${ex.length === 1 ? '' : 's'} logged</div><div class="ss">${places.length ? `Most at ${esc(places[0].name)}: ${fmtN(places[0].g)} over ${places[0].n} visit${places[0].n === 1 ? '' : 's'}.` : 'Add the shop as a note to see where you spend most.'}</div>${won ? `<div class="ss" style="margin-top:14px">Challenges finished: <b>${won}</b></div>` : ''}`,
-    `<div class="sk">Next up</div><div class="sh">On to ${monName(now)}</div><div class="ss">${fmtN(leftToSpend(now).left)} left to spend this cycle. You've got this.</div>`,
+    pv(`${name} · ${range}`, `${ring(g.score / 100)}<div class="bigL">${g.letter}</div>`, gLine,
+      `${g.score} points · ${GRADE_SHORT[g.letter]}${gp ? ` · ${g.score >= gp.score ? '+' : ''}${g.score - gp.score} on ${monName(PP)}` : ''}`),
+    pv('Saved', `<div><div class="bign num">${ns < 0 ? '−' : ''}${nsW}<small>.${nsF}</small></div>${inc > 0 && ns > 0 ? `<div class="kbar"><i style="width:${Math.min(100, kept)}%"></i></div><div class="lbl">${kept}% of your income, kept</div>` : ''}</div>`,
+      ns >= 0 ? 'Put away. Future you says thanks.' : 'Came out of savings. Future you noticed.', `${sgnN(ns)}${inc > 0 && ns > 0 ? ` · ${kept}% of your income` : ''}`),
+    pv('Where your spending went', spentAll > 0 ? `<div>${donut()}<div class="leg">${pots.map((x) => `<span><i style="background:${potColor[x.p]}"></i>${potName(x.p)} <b class="num">${fmtN(x.spent)}</b></span>`).join('')}</div></div>` : ring(0, '<text x="80" y="74" text-anchor="middle" font-size="11" opacity=".6">spent</text><text x="80" y="96" text-anchor="middle" font-size="20" font-weight="800">0.00</text>'),
+      topLine, pots.map((x) => x.budget ? `${potName(x.p)} ${Math.round((x.spent / x.budget) * 100)}%` : '').filter(Boolean).join(' · ') + (pots.some((x) => x.budget) ? ' of budget' : '')),
+    pv('Best week', `<div class="sbars">${weeks.map((w, i) => `<div class="${w === best ? 'hi' : ''}" style="height:${Math.max(4, Math.round((w.g / maxW) * 100))}%">${w === best ? `<em class="num">${fmtN(w.g)}</em>` : ''}<small>wk ${i + 1}</small></div>`).join('')}</div>`,
+      // Edd's bad-month line (5 Dec 2026): used on a D, E or F month, or when even the quietest week spent more than a normal week's share of the budget.
+      quietBad ? 'Your quietest week. Quiet-ish.' : 'Your quietest week',
+      quietBad ? `${dShort(best.from)} – ${dShort(best.to)}. ${fmtN(best.g)}. Start there.` : `${dShort(best.from)} – ${dShort(best.to)}. ${best.g <= 0 ? 'Nothing spent.' : `Just ${fmtN(best.g)}.`} Do that again.`),
+    pv('Habits', `${pl ? `<div class="ghost num">${ex.length}</div>` : ''}${pl ? `<div class="slips"><div class="s2"></div><div class="s1"></div><div class="s0"><div class="ct"><span>${esc(pl.name)}</span><span>${pl.n} visit${pl.n === 1 ? '' : 's'}</span></div><div class="chip"></div><b class="num">${fmtN(pl.g)}</b><div class="cn">Spent there in ${name}</div></div></div>` : `<div class="bigL num" style="opacity:1;position:static">${ex.length}</div>`}`,
+      pl && pl.n > 1 ? `${esc(pl.name)}. ${['', 'Once', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][pl.n] || pl.n} times. Might as well get the card.` : `${ex.length} thing${ex.length === 1 ? '' : 's'} logged`,
+      pl && pl.n > 1 ? `${pl.n} visits, ${fmtN(pl.g)}. ${ex.length} thing${ex.length === 1 ? '' : 's'} logged this month.${won ? ` Challenges finished: ${won}.` : ''}` : `${pl ? (pl.n > 1 ? `${esc(pl.name)} saw you ${pl.n} times. They’re not complaining.` : `${esc(pl.name)} saw you once. They’d like to see more of you.`) : 'Type the shop in the note to see who sees you most.'}${won ? ` Challenges finished: ${won}.` : ''}`),
+    pv('Next up', dial(), 'Fresh month. Clean slate.', `${fmtN(lt.left)} to spend. Easy does it.`),
   ];
 }
 let story = null; // { P, i, slides, t0, paused, raf }
@@ -5306,7 +5388,7 @@ function sheetHtml() {
       <div class="row"><input id="expNote" class="f2" type="text" placeholder="What was it? (optional)" aria-label="Note" value="${ed ? esc(ed.note || '') : ''}"><input id="expDate" class="f1" type="date" value="${ed && ed.iso ? ed.iso : monthKey(cursor) === nowCycle() ? isoOf(new Date()) : isoOf(cycleRange(monthKey(cursor))[0])}" aria-label="Date"></div>
       ${ed ? '' : `<label class="spon"><span><b>Split with someone</b><small>Only your share comes off the pot</small></span><input type="checkbox" id="spOn" role="switch"></label>
       <div id="spBox" hidden>
-        <input id="spWho" type="text" placeholder="Who? e.g. Kasia, Tomek" aria-label="Who you split it with, separated by commas" list="spPeople" autocomplete="off">
+        <input id="spWho" type="text" placeholder="Who? e.g. ${GLOBAL ? 'Sam, Alex' : 'Kasia, Tomek'}" aria-label="Who you split it with, separated by commas" list="spPeople" autocomplete="off">
         <datalist id="spPeople">${people().map((x) => `<option value="${esc(x.name)}">`).join('')}</datalist>
         <div class="choices" role="radiogroup" aria-label="Their share" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px">
           <label class="choice"><input type="radio" name="spMode" value="half" checked><span>Evenly</span></label>
@@ -5996,7 +6078,7 @@ function renderHome() {
         return `<div class="label">Income this month</div><div class="big num">${fmt(c.total)}</div>
           <div class="sub num">${c.total ? `${fmt(c.toSplit)} left to split after ${offTop(c)}` : 'Add a payment below to split it into your pots.'}</div>`; })()}
     </section>`;
-  const noteHtml = `${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
+  const noteHtml = `${desk ? startCard() : ''}${backupNudge()}${c.short ? `<div class="note">Income is below your fixed costs${c.debtTotal || (state.settings.debts || []).length ? ', debt payments' : ''}${openYearly().length ? ' and yearly costs' : ''}. Nothing is left to split this month.${c.fixedTotal > c.splitTotal ? ' Cover the bills below.' : ''}</div>` : ''}`;
   const ringHtml = desk
     ? `<section class="card dring"><h2 style="margin:0">Where it goes</h2><p class="hint tip" style="margin:4px 0 0">Click a slice or a tag to open that pot</p>
       ${tagChart(items, { select: true, selected: deskPot, label: 'Income split by pot', cn: 'Income', cb: fmtN(c.total), cs: HOME })}</section>`
@@ -6061,6 +6143,7 @@ function renderHome() {
   $app.innerHTML = `
     ${homeBar(key, now, days)}
     ${dHero}
+    ${startCard()}
     ${homeTilesTop(key, MP)}
     ${noteHtml}
     ${alertsFor(key, 'red')}
@@ -6197,6 +6280,7 @@ function renderDetail() {
 let obStep = 0;
 const OB_STEPS = ['payday', 'bills', 'rent', 'have', 'split'];
 function renderOnboard() {
+  if (GLOBAL) return renderOnboardW();
   const s = state.settings, st = OB_STEPS[obStep];
   const pSum = POT_ORDER.reduce((a, k) => a + s.percents[k], 0);
   // Each step: an icon, one plain question, one short line under it, then the boxes to fill in. The everyone version
@@ -6312,6 +6396,190 @@ function obNext() {
   render();
   toast('All set. Add your first payment to start.');
 }
+// ---------- Everyone version: the first five minutes (Edd's pick B, 4 Dec 2026) ----------
+// Learned from Duolingo (try first, sign up later), Headspace (ask what you want help with), YNAB (a checklist you can
+// leave and come back to) and money apps (ask about money, not settings). Three questions, then the person sees
+// their own month in money and nudges it. The PIN is offered at the end and can wait. A "Getting started" card on
+// Home replaces the four-slide tour. The pay typed here only draws the plan: it is never saved as income.
+const OBW_STEPS = ['welcome', 'goal', 'pay', 'bills', 'plan', 'pin'];
+const OBW_GOALS = [
+  ['run', 'Stop running out before payday', 'See what you can spend each day'],
+  ['save', 'Save for something', 'A phone, a trip, a car'],
+  ['owe', 'Pay off what I owe', 'A loan, a card, money from a friend'],
+  ['see', 'See where my money goes', 'Your spending by pot and by shop'],
+  ['net', 'Build a safety net', 'Months you could get by on savings'],
+];
+const OBW_BILLS = ['Rent', 'Phone', 'Internet', 'Streaming', 'Gym', 'Transport'];
+let obRentLater = false;
+const obwBills = () => (state.settings.fixed || []).filter((f) => !f.paused).reduce((a, f) => a + f.g, 0);
+const obwLeft = () => Math.max(0, (state.settings.planPay || 0) - obwBills());
+const obwPots = () => POT_ORDER.filter((k) => k !== 'rent' || state.settings.percents.rent > 0);
+function renderOnboardW() {
+  const s = state.settings, st = OBW_STEPS[obStep], n = OBW_STEPS.length - 2; // welcome and PIN have no step number
+  const goals = s.goals || [];
+  const money = (g) => `<b class="num">${esc(fmt(g))}</b>`;
+  if (st === 'welcome') {
+    $app.innerHTML = `<div class="obw obwel">
+      <div class="mark obbig">${MARK}</div>
+      <h1 class="obt" style="text-align:center">Your money had a great weekend. Let’s find out where.</h1>
+      <p class="obsub" style="text-align:center;margin:0 auto">Three quick questions, then you will see your own month. Everything stays on this phone.</p>
+      <div class="obwbtns"><button class="btn" data-ob="next">Get started</button>
+      <button class="btn plain" data-act="demoStart">Look around with sample money</button>
+      <label class="linkbtn filebtn" style="text-align:center;display:block;margin-top:6px">I have a backup file<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      ${pendingRestore ? obRestoreCard() : ''}</div></div>`;
+    return;
+  }
+  if (st === 'pin') {
+    $app.innerHTML = `<div class="obw">
+      <div class="top obtop"><div class="mark">${MARK}</div><div class="label">Last thing</div></div>
+      <div class="obhead"><span class="obic" style="--ic:var(--green)">${navIcon(SETUP_ICON.pin)}</span><h1 class="obt">Keep it private?</h1>
+      <p class="obsub">A 4-digit PIN stops people who pick up your phone from opening the app. You can add one later from the Getting started list.</p></div>
+      <div class="obwbtns"><button class="btn" data-ob="pin">Set a PIN</button><button class="btn plain" data-ob="finish">Not now</button></div></div>`;
+    return;
+  }
+  const OBW_IC = { goal: CC_ICONS.prog[1], pay: CC_ICONS.cycle[1], bills: SETUP_ICON.bills, plan: SETUP_ICON.split };
+  const head = (t, sub, ic) => `<div class="top obtop"><div class="mark">${MARK}</div><div class="label">Step ${obStep} of ${n}</div></div>
+    <div class="obbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${obStep}"><i style="width:${(obStep / n) * 100}%"></i></div>
+    <div class="obhead"><span class="obic" style="--ic:${ic}">${navIcon(OBW_IC[st])}</span><h1 class="obt">${t}</h1><p class="obsub">${sub}</p></div>`;
+  const nav = (label) => `<div class="obnav"><button class="btn plain" data-ob="back">Back</button><button class="btn" data-ob="next">${label}</button></div>`;
+  let body = '';
+  if (st === 'goal') {
+    body = head('What do you want help with?', 'Pick any. It decides what you see first, nothing else.', 'var(--green)')
+      + `<div class="obgoals" role="group" aria-label="What you want help with">${OBW_GOALS.map(([k, t, d]) => `<button type="button" class="obgoal" data-obgoal="${k}" aria-pressed="${goals.includes(k)}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`
+      + nav('Next');
+  } else if (st === 'pay') {
+    body = head('How much do you get paid?', 'What lands in your account each month, after tax. A rough number is fine. It only draws your plan: you add the real payment when it comes.', '#0A84FF')
+      + `<section class="card obcard"><div class="field"><label for="obPay">Take-home pay (${HOME})</label><input id="obPay" class="obpay num" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" value="${s.planPay ? s.planPay / 100 : ''}"></div>
+        ${curField()}
+        <div class="field"><label for="cycleDay">Day you usually get paid</label><input id="cycleDay" type="number" inputmode="numeric" min="1" max="28" step="1" value="${cycleDay()}"></div></section>`
+      + nav('Next');
+  } else if (st === 'bills') {
+    const have = new Set((s.fixed || []).map((f) => f.name.toLowerCase()));
+    const rentBill = (s.fixed || []).some((f) => /^rent\b/i.test(f.name));
+    body = head('What leaves every month?', 'Tap one to add it, then type the amount. Bills are put aside first, before anything else.', '#FF9F0A')
+      + `<div class="inchips" style="margin:14px 2px 0">${OBW_BILLS.filter((b) => !have.has(b.toLowerCase())).map((b) => `<button type="button" class="inchip" data-obbill="${b}">+ ${b}</button>`).join('')}</div>
+      <section class="card obcard">${billsEditor()}
+        ${rentBill ? '' : `<label class="spon" style="margin-top:12px"><span><b>I will pay rent later</b><small>Put a little aside each month, so you are ready</small></span><input type="checkbox" id="obRentLater" role="switch" ${obRentLater ? 'checked' : ''}></label>
+        ${obRentLater ? `<div class="field" style="margin-top:8px"><label for="obRentAmt">Rent you expect, a month (${HOME})</label><input id="obRentAmt" type="number" inputmode="decimal" min="0" step="1" value="${s.rentTarget ? s.rentTarget / 100 : ''}"></div>` : ''}`}
+      </section>
+      ${s.planPay ? `<section class="card obsum"><div class="row"><span>Pay</span>${money(s.planPay)}</div><div class="row"><span>Bills</span><b class="num">−${esc(fmt(obwBills()))}</b></div><div class="row"><b>Left to share</b>${money(obwLeft())}</div></section>` : ''}`
+      + nav('Show me my month');
+  } else if (st === 'plan') {
+    const ks = obwPots(), sum = POT_ORDER.reduce((a, k) => a + s.percents[k], 0), L = obwLeft();
+    body = head('Here is your month', L ? `${esc(fmt(L))} shared into pots, like envelopes. Tap − or + to move 5%. The difference goes to or comes from ${esc(POT_NAMES.savings)}.` : 'Your pay after bills is shared into pots, like envelopes. Tap − or + to move 5%.', '#5856D6')
+      + `<section class="card obcard"><div class="obstack" aria-hidden="true">${ks.map((k) => `<i style="background:${potColor[k]};flex-grow:${s.percents[k]}"></i>`).join('')}</div>
+        ${ks.map((k) => `<div class="obpot"><span><i class="sw" style="background:${potColor[k]}"></i>${esc(POT_NAMES[k])}<small>${pct(s.percents[k])}</small></span>
+          <span class="obstep"><button type="button" data-obpct="${k}:-500" aria-label="Less to ${esc(POT_NAMES[k])}" ${s.percents[k] < 500 ? 'disabled' : ''}>−</button><b class="num">${L ? esc(fmtN(Math.round(L * s.percents[k] / 10000))) : pct(s.percents[k])}</b><button type="button" data-obpct="${k}:500" aria-label="More to ${esc(POT_NAMES[k])}">+</button></span></div>`).join('')}
+        ${sum === 10000 ? '' : `<div class="sum num bad">Total ${pct(sum)} (needs to be 100%)</div>`}
+        <p class="hint" style="margin-top:10px">Don't invest? Tap − on ${esc(POT_NAMES.investing)} until it is 0. You can change all of this later in Setup.</p></section>`
+      + nav('Looks good');
+  }
+  $app.innerHTML = `<div class="obw">${body}</div>`;
+}
+// A tap on + takes 5% from Savings (or, for Savings itself, from the biggest other pot); − gives it to Savings
+// (or, for Savings, to the biggest other pot). The split always adds up to 100%.
+function obwNudge(k, d) {
+  const p = state.settings.percents, others = obwPots().filter((x) => x !== k);
+  const pool = k === 'savings' ? others.sort((a, b) => p[b] - p[a])[0] : 'savings';
+  const amt = d > 0 ? Math.min(d, p[pool]) : -Math.min(-d, p[k]);
+  if (!amt) return;
+  p[k] += amt; p[pool] -= amt; save(); render();
+}
+// Rent: a bill called "Rent" means they pay rent now (like Setup's "I'm paying my own rent now"); "I will pay rent
+// later" keeps Rent practice; otherwise its share goes to Savings. Going back and answering again undoes the earlier answer.
+function obwRentApply() {
+  const s = state.settings;
+  if (obRentDone) { s.percents.rent += obRentDone.moved; s.percents.savings -= obRentDone.moved; delete s.graduated; }
+  obRentDone = { moved: 0, bill: null };
+  const rb = (s.fixed || []).find((f) => /^rent\b/i.test(f.name) && !f.paused);
+  if (obRentLater && !rb) {
+    const el = document.getElementById('obRentAmt'), g = (el && toG(el.value)) || 0;
+    if (!(g > 0)) { toast('Type the rent you expect, or a rough guess'); return false; }
+    s.rentTarget = g;
+  } else {
+    s.rentTarget = rb ? rb.g : 0;
+    obRentDone.moved = s.percents.rent; s.percents.savings += s.percents.rent; s.percents.rent = 0;
+    if (rb) s.graduated = nowCycle();
+  }
+  save(); return true;
+}
+function obwFinish(pin) {
+  state.setup = true; state.setupAt = isoOf(new Date()); state.tipsUntil = isoOf(new Date(Date.now() + 14 * 86400000));
+  state.startList = { seen: [] }; save(); obStep = 0;
+  if (pin) { view = 'lock'; entry = ''; first = ''; lockMsg = ''; return render(); }
+  view = 'app'; tab = 'home'; detail = null; returning = true; window.scrollTo(0, 0); render();
+  toast('All set. Your Getting started list is on Home.');
+}
+function obNextW(how) {
+  const st = OBW_STEPS[obStep], s = state.settings;
+  if (how === 'pin' || how === 'finish') return obwFinish(how === 'pin');
+  if (st === 'goal' && (s.goals || []).includes('owe')) s.extras = Object.assign({}, s.extras, { debts: true });
+  if (st === 'pay') { const el = document.getElementById('obPay'); s.planPay = (el && toG(el.value)) || 0; save(); }
+  if (st === 'bills') { const nm = document.getElementById('bName'), am = document.getElementById('bAmt');
+    if (nm && am && nm.value.trim() && toG(am.value) > 0) { toast('Tap Add bill first, or clear the box'); return; }
+    if (!obwRentApply()) return; }
+  if (st === 'plan' && POT_ORDER.reduce((a, k) => a + s.percents[k], 0) !== 10000) { toast('The split needs to add up to 100%'); return; }
+  pageSlide(1, () => { obStep++; });
+}
+// Home: the Getting started card. Each line ticks itself when the thing is done; the card can be hidden any time.
+function startItems() {
+  const s = state.settings, g = s.goals || [], seen = (state.startList && state.startList.seen) || [];
+  const ms = Object.values(state.months), any = (f) => ms.some((m) => (m[f] || []).length);
+  return [
+    ['plan', 'Plan your month', true],
+    ['pay', "Add this month's pay", any('income'), 'addInc'],
+    ['exp', 'Add your first expense', any('expenses'), 'addExp'],
+    g.includes('save') && ['thing', 'Add something to save for', (s.specials || []).length > 0],
+    g.includes('owe') && ['debt', 'Add what you owe', (s.debts || []).length > 0],
+    g.includes('net') && ['have', 'Add savings you already have', !!state.openingSub],
+    g.includes('see') && ['where', 'See where your money goes', seen.includes('where')],
+    ['pin', 'Lock it with a PIN', !!state.pin, 'lock'],
+    ['backup', 'Save a backup file', !!s.lastBackup, 'backup'],
+  ].filter(Boolean);
+}
+function startCard() {
+  if (!GLOBAL || !state.startList || state.startList.hidden || state.demo) return '';
+  const it = startItems(), d = it.filter((x) => x[2]).length, all = d === it.length;
+  return `<section class="card startcard"><div class="h2row"><h2>${all ? 'You are all set' : 'Getting started'}</h2><span class="hint num" style="margin:0">${d} of ${it.length}</span></div>
+    <div class="stbar" aria-hidden="true"><i style="width:${(d / it.length) * 100}%"></i></div>
+    ${it.map(([k, t, done, act]) => `<button type="button" class="strow${done ? ' done' : ''}" ${done ? 'disabled' : act ? `data-act="${act}"` : `data-start="${k}"`}><b aria-hidden="true">${done ? '✓' : ''}</b><span>${t}</span>${done ? '' : '<i aria-hidden="true">›</i>'}</button>`).join('')}
+    <button type="button" class="linkbtn" data-start="hide" style="margin-top:6px">${all ? 'Hide this card' : 'Hide for now'}</button></section>`;
+}
+function startGo(k) {
+  const L = state.startList || (state.startList = { seen: [] });
+  if (k === 'hide') { L.hidden = true; save(); toast('Hidden. You can bring it back from Setup › Help'); return render(); }
+  if (k === 'thing') { tab = 'goals'; detail = null; thingAdding = true; navAnim = null; render(); const n = document.getElementById('spName'); if (n) n.focus(); return; }
+  if (k === 'debt') { tab = 'setup'; setupSec = 'debts'; return render(); }
+  if (k === 'have') { tab = 'setup'; setupSec = 'savings'; return render(); }
+  if (k === 'where') { L.seen = (L.seen || []).concat('where'); save(); tab = 'home'; detail = 'breakdown'; return render(); }
+}
+// Sample money: a filled-in app to look around in. Nothing is real; "Make it mine" clears it and starts setup.
+function sampleState() {
+  const st = freshState(), s = st.settings, now = nowCycle(), prev = addMonths(now, -1), today = new Date(new Date().toDateString());
+  Object.assign(st, { setup: true, demo: true, setupAt: isoOf(today) });
+  Object.assign(s, { billsFrom: prev, savedFrom: prev, itxFrom: prev, goals: ['run', 'save'], rentTarget: 180000, graduated: prev, tips: 'on' });
+  s.percents.savings += s.percents.rent; s.percents.rent = 0;
+  s.fixed = [{ id: uid(), name: 'Rent', g: 180000, day: 1 }, { id: uid(), name: 'Phone', g: 6000, day: 20 }, { id: uid(), name: 'Streaming', g: 4300, day: 5 }];
+  s.specials = [{ id: uid(), name: 'Headphones', target: 90000, share: 10000, start: prev, by: addMonths(now, 5) }];
+  const on = (key, day) => { const a = cycleRange(key)[0], x = new Date(a.getFullYear(), a.getMonth(), a.getDate() + day); return x > today ? today : x; };
+  const ex = (key, day, pot, g, note) => { const x = on(key, day); return { id: uid(), pot, g, note, iso: isoOf(x), date: dShort(x) }; };
+  const month = (key, full) => ({ income: [{ id: uid(), g: 620000, label: 'Salary' }].concat(full ? [{ id: uid(), g: 30000, label: 'Mum', pot: 'fun', iso: isoOf(on(key, 9)), date: dShort(on(key, 9)) }] : []),
+    expenses: [ex(key, 1, 'groceries', 21450, 'Big shop'), ex(key, 2, 'everyday', 11000, 'Bus pass'), ex(key, 3, 'fun', 9000, 'Cinema'), ex(key, 5, 'groceries', 6320, 'Lidl'),
+      ex(key, 6, 'everyday', 3800, 'Pharmacy'), ex(key, 8, 'fun', 15600, 'Dinner out'), ex(key, 9, 'groceries', 18900, 'Big shop')].concat(full ? [ex(key, 15, 'groceries', 23100, 'Big shop'), ex(key, 18, 'fun', 12000, 'Concert'), ex(key, 22, 'everyday', 5400, 'Haircut')] : []) });
+  st.months[prev] = month(prev, true); st.months[now] = month(now, false);
+  return st;
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('[data-obgoal],[data-obbill],[data-obpct],[data-start]');
+  if (!t) return;
+  if (t.dataset.obgoal) { const s = state.settings, k = t.dataset.obgoal, g = s.goals || []; s.goals = g.includes(k) ? g.filter((x) => x !== k) : g.concat(k); save(); return render(); }
+  if (t.dataset.obbill) { const n = document.getElementById('bName'), a = document.getElementById('bAmt'); if (n) n.value = t.dataset.obbill; if (a) { a.focus(); a.click(); } return; }
+  if (t.dataset.obpct) { const [k, d] = t.dataset.obpct.split(':'); return obwNudge(k, Number(d)); }
+  if (t.dataset.start) return startGo(t.dataset.start);
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'obPay') { state.settings.planPay = toG(e.target.value) || 0; saveLocal(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'obRentLater') { obRentLater = e.target.checked; render(); } });
 
 // ---------- backup ----------
 // Download everything as one JSON file, spending as a CSV, or put a backup file back.
@@ -6370,10 +6638,10 @@ function applyRestore() {
 // for a backup, then again a month after the last one. "Later" waits a week.
 function backupNudge() {
   const s = state.settings, keys = Object.keys(state.months).filter((k) => (state.months[k].income || []).length || (state.months[k].expenses || []).length).sort();
-  if (!keys.length) return '';
+  if (!keys.length || state.demo) return '';
   const today = isoOf(new Date()), daysSince = (iso) => Math.floor((new Date(today) - new Date(iso)) / 864e5);
   if (s.backupSnooze && daysSince(s.backupSnooze) < 7) return '';
-  const used = daysSince(isoOf(cycleRange(keys[0])[0]));
+  const used = Math.min(daysSince(isoOf(cycleRange(keys[0])[0])), state.setupAt ? daysSince(state.setupAt) : Infinity); // counted from setup, not from the start of the first pay month
   const due = s.lastBackup ? daysSince(s.lastBackup) >= 30 : used >= 14;
   if (!due) return '';
   return `<div class="note" id="backupNudge">${s.lastBackup ? `Your last backup was ${daysSince(s.lastBackup)} days ago.` : 'You have not saved a backup yet.'} Everything lives only on this phone, so a backup file is the only way to get it back if the phone is lost or Chrome is cleared.
@@ -6674,8 +6942,8 @@ function setupPinHtml() {
     <section class="card">
       <h2>PIN and data</h2>
       <div class="row">
-        <button class="btn plain" data-act="lock">Lock now</button>
-        <button class="btn plain" data-act="resetPin">Change PIN</button>
+        ${state.pin ? `<button class="btn plain" data-act="lock">Lock now</button>
+        <button class="btn plain" data-act="resetPin">Change PIN</button>` : '<button class="btn plain" data-act="lock">Set a PIN</button>'}
       </div>
       <p class="hint" style="margin-top:12px;display:flex;gap:8px;align-items:baseline"><span id="syncDot" class="syncdot ${sync.status}"></span><span id="syncLine">${syncText(sync.status)}</span></p>
       <div id="wipeBox"><button class="linkbtn" data-act="wipeAsk">Erase all data</button></div>
@@ -6741,7 +7009,7 @@ function setupSections() {
     { id: 'yearly', t: 'Yearly costs', sub: many(nYear, 'cost', 'costs'), extra: 'yearly', html: () => `<section class="card"><h2>Yearly costs</h2>${yearlyEditor()}</section>` },
     { id: 'buffer', t: 'Income buffer', sub: buf, extra: 'buffer', html: () => bufferCard() },
     { group: 'Make it yours' },
-    { id: 'look', t: 'Look', sub: `${(WORLD_COLORS.find((c) => c[0] === (s.color || (WORLD_COLORS[0] || [])[0])) || [, 'Colour'])[1]} · ${s.theme === 'dark' ? 'Dark' : s.theme === 'light' ? 'Light' : 'Same as phone'}`, html: () => `<section class="card"><h2>Look</h2>${WORLD_COLORS.length ? themeField() : ''}${tipsField()}${GLOBAL ? '<button class="btn plain sm" data-act="tourAgain" style="margin-top:16px">Show the quick tour again</button>' : ''}</section>` },
+    { id: 'look', t: 'Look', sub: `${(WORLD_COLORS.find((c) => c[0] === (s.color || (WORLD_COLORS[0] || [])[0])) || [, 'Colour'])[1]} · ${s.theme === 'dark' ? 'Dark' : s.theme === 'light' ? 'Light' : 'Same as phone'}`, html: () => `<section class="card"><h2>Look</h2>${WORLD_COLORS.length ? themeField() : ''}${tipsField()}${GLOBAL ? '<button class="btn plain sm" data-act="tourAgain" style="margin-top:16px">Show the quick tour again</button>' + (state.startList && state.startList.hidden ? ' <button class="btn plain sm" data-act="startShow" style="margin-top:16px">Show Getting started</button>' : '') : ''}</section>` },
     { id: 'names', t: 'Pot names', sub: 'Call your pots what you like', html: () => potNamesCard() },
     { id: 'extras', t: 'Extras', sub: extrasLine(), html: () => extrasCard() },
     { group: 'Your data' },
@@ -6838,6 +7106,7 @@ function renderNow() {
   const nb = (t, name) => `<button data-tab="${t}" ${tab === t ? 'aria-current="page"' : ''}>${NAV_ICONS[t]}<span>${name}</span></button>`;
   n.innerHTML = `<div${investUsed() ? '' : ' class="three"'}><i class="npill" style="--i:${tabsNow().indexOf(tab)}" aria-hidden="true"></i>${nb('home', 'Home')}${isDesk() || !investUsed() ? '' : nb('invest', 'Invest')}${nb('goals', 'Goals')}${nb('setup', 'Setup')}</div>`;
   $app.appendChild(n);
+  if (state.demo) { const db = document.createElement('div'); db.className = 'demobar'; db.innerHTML = `<span>Sample money. Nothing here is yours.</span><button class="btn sm" data-act="demoEnd">Make it mine</button>`; const tp = $app.querySelector('.top'); if (tp) tp.after(db); else $app.prepend(db); }
   if (tab === 'home' && (!detail || detail === 'breakdown' || SPEND.includes(detail))) {
     const f = document.createElement('div');
     f.innerHTML = `<button class="fab" data-act="addPick" aria-label="Add">${PLUS}</button>`;
@@ -7205,7 +7474,7 @@ document.addEventListener('click', (e) => {
   const orb = e.target.closest('[data-obrent]');
   if (orb) { obRent = orb.dataset.obrent; return render(); }
   const ob = e.target.closest('[data-ob]');
-  if (ob) { if (ob.dataset.ob === 'back') return pageSlide(-1, () => { obStep = Math.max(0, obStep - 1); }); return obNext(); }
+  if (ob) { if (ob.dataset.ob === 'back') return pageSlide(-1, () => { obStep = Math.max(0, obStep - 1); }); return GLOBAL ? obNextW(ob.dataset.ob) : obNext(); }
   const ln = e.target.closest('[data-lend]');
   if (ln) return openLend('lend', ln.dataset.lend);
   const rp = e.target.closest('[data-repay]');
@@ -7356,6 +7625,10 @@ document.addEventListener('click', (e) => {
     case 'forgotYes': forgotArm = false; state.pin = null; state.salt = null; save(); view = 'lock'; entry = ''; first = ''; lockMsg = ''; toast('Choose a new PIN. Your entries are all still here.'); return render();
     case 'tourNext': if (tourStep < TOUR.length - 1) { tourStep++; return render(); } // fall through on the last card
     case 'tourSkip': sheetOpen = false; tourStep = 0; render(); if (!state.settings.tourSeen) { state.settings.tourSeen = true; save(); toast('All set. Add your first payment to start.'); } return;
+    case 'demoStart': state = sampleState(); save(); view = 'app'; tab = 'home'; detail = null; returning = true; window.scrollTo(0, 0); return render();
+    case 'demoEnd': state = freshState(); save(); obStep = 1; obRentDone = null; obRentLater = false; view = 'onboard'; window.scrollTo(0, 0); return render();
+    case 'pinCancel': view = 'app'; entry = ''; first = ''; lockMsg = ''; return render();
+    case 'startShow': if (state.startList) state.startList.hidden = false; else state.startList = { seen: [] }; save(); tab = 'home'; detail = null; return render();
     case 'tourAgain': tourStep = 0; tab = 'home'; detail = null; sheetMode = 'tour'; sheetOpen = true; return render();
     case 'importClose': imp = null; sheetOpen = false; return render();
     case 'importAdd': return importCommit();
@@ -7372,7 +7645,7 @@ document.addEventListener('click', (e) => {
       document.getElementById('wipeBox').innerHTML = '<p class="hint">This deletes every payment, setting and your PIN on every device.</p><div class="row"><button class="btn danger sm" data-act="wipe">Yes, erase everything</button><button class="btn plain sm" data-act="wipeNo">Cancel</button></div>';
       return;
     case 'wipeNo': return render();
-    case 'wipe': { const g = newGen(); state = freshState(); markRewrite(g); } save(); toast(sync.db ? 'Erased here and from your Claude storage' : 'Erased'); view = 'lock'; entry = ''; first = ''; return render();
+    case 'wipe': { const g = newGen(); state = freshState(); markRewrite(g); } save(); toast(sync.db ? 'Erased here and from your Claude storage' : 'Erased'); obStep = 0; obRentDone = null; view = GLOBAL ? 'onboard' : 'lock'; entry = ''; first = ''; return render();
   }
 });
 
@@ -7704,6 +7977,8 @@ try { if (!state.settings.billsFrom) { state.settings.billsFrom = nowCycle(); sa
 // start. Earlier cycles keep the measure they were graded with.
 try { if (!state.settings.savedFrom) { state.settings.savedFrom = Object.values(state.months).some((m) => (m.income || []).length) ? addMonths(nowCycle(), 1) : nowCycle(); saveLocal(); } } catch (e) {}
 try { if (!state.settings.itxFrom) { state.settings.itxFrom = Object.values(state.months).some((m) => (m.income || []).length) ? addMonths(nowCycle(), 1) : nowCycle(); saveLocal(); } } catch (e) {}
+// Everyone version: no PIN until the person asks for one, so a new phone opens on setup and a phone without a PIN opens the app.
+if (GLOBAL && !state.pin) view = state.setup ? 'app' : 'onboard';
 render();
 startSync();
 </script>
