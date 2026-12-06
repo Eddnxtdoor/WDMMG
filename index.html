@@ -1165,6 +1165,49 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obstep b { min-width: 72px; text-align: right; white-space: nowrap; }
 .obstep button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 700 18px var(--font); cursor: pointer; }
 .obstep button:disabled { opacity: .35; }
+.obfin { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); overflow: hidden; }
+.obfin b { font: 800 30px/1.1 var(--font); color: var(--ink); animation: stpop .5s .35s cubic-bezier(.3,1.5,.5,1) both; } .obfin small { color: var(--muted); font-size: 15px; animation: stpop .5s .5s ease-out both; }
+.obfin .obfinck { width: 84px; height: 84px; } .obfin .obfinck svg { width: 44px; height: 44px; }
+/* Getting started, new designs (6 Dec 2026) */
+.sttile { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--ic); }
+.sttile svg { width: 22px; height: 22px; } .sttile.sm { width: 32px; height: 32px; border-radius: 9px; } .sttile.sm svg { width: 18px; height: 18px; }
+.stmark { font: 800 18px/1 var(--font); color: #fff; }
+.stx { flex: none; align-self: flex-start; width: 28px; height: 28px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--muted); margin-left: auto; }
+.stx svg { width: 14px; height: 14px; }
+.stnrow { display: flex; gap: 14px; align-items: center; }
+.stringw { position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+.stringw .string { position: absolute; inset: 0; }
+.stringw > span { font: 700 18px/1 var(--font); } .stringw > span small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.sttrack { fill: none; stroke: color-mix(in srgb, var(--ink) 8%, transparent); stroke-width: 6; }
+.stfill { fill: none; stroke: var(--green); stroke-width: 6; stroke-linecap: round; }
+.stntx { min-width: 0; flex: 1; } .stntx .label { margin: 0 0 2px; } .stntx b { display: block; font-size: 17px; } .stntx small { color: var(--muted); font-size: 13px; }
+.stnbtns { display: flex; gap: 8px; margin-top: 14px; } .stnbtns .btn { flex: 1; }
+.stfold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.2,.8,.2,1), opacity .3s ease; opacity: 0; }
+.stfold > div { overflow: hidden; min-height: 0; } .stfold.open { grid-template-rows: 1fr; opacity: 1; }
+.stlist { margin-top: 10px; }
+.stli { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.stli + .stli { border-top: .5px solid var(--line); }
+.stli > span:not(.sttile) { flex: 1; min-width: 0; } .stli b { display: block; font-weight: 600; font-size: 15px; } .stli small { color: var(--muted); font-size: 12.5px; }
+.stli.done { cursor: default; } .stli.done .sttile { filter: saturate(.25); opacity: .55; } .stli.done b { color: var(--muted); font-weight: 500; }
+.stok { width: 22px; height: 22px; border-radius: 50%; background: #34C759; color: #fff; display: grid; place-items: center; }
+.stok svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.stchev { font-style: normal; color: var(--muted); font-size: 20px; transition: transform .3s ease; }
+.stcards { margin-top: 12px; } .stchead { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; } .stchead b { font-size: 17px; } .stchead span { color: var(--muted); font-size: 13px; }
+.stscroll { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; margin: 0 -2px; scrollbar-width: none; }
+.stscroll::-webkit-scrollbar { display: none; }
+.stc { flex: none; width: 150px; margin: 0; padding: 14px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.stc b { font-size: 15px; line-height: 1.2; margin-top: 4px; } .stc small { color: var(--muted); font-size: 12.5px; line-height: 1.3; flex: 1; }
+.stcgo { color: var(--green); font-weight: 600; font-size: 13.5px; margin-top: 4px; }
+.strowc { padding: 12px 16px; } .strhead { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.strtx { flex: 1; } .strtx b { display: block; font-size: 16px; } .strtx small { color: var(--muted); font-size: 13px; }
+.stbadge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; background: #FF3B30; color: #fff; font: 700 13px/24px var(--font); text-align: center; }
+.strowc.open .strhead .stchev { transform: rotate(90deg); }
+.stdone { display: flex; align-items: center; gap: 14px; } .stdone > div { flex: 1; } .stdone b { display: block; font-size: 17px; } .stdone small { color: var(--muted); font-size: 13px; }
+.stbig { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #34C759; color: #fff; display: grid; place-items: center; animation: stpop .6s cubic-bezier(.3,1.6,.5,1) both; }
+.stbig svg { width: 24px; height: 24px; stroke-width: 2.6; stroke-dasharray: 24; animation: stdraw .5s .3s ease-out both; }
+@keyframes stpop { from { transform: scale(.3); opacity: 0; } }
+@keyframes stdraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .stfold, .stchev { transition: none; } .stbig, .stbig svg { animation: none; } }
 .startcard .h2row { margin-bottom: 8px; }
 .stbar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 6px; }
 .stbar i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .4s ease; }
@@ -1423,7 +1466,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.8","5 Dec 2026","01616e9"];
+const APP_VERSION = ["v0.9","6 Dec 2026","5fabc03"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -6573,6 +6616,72 @@ function renderOnboardW() {
   }
   $app.innerHTML = `<div class="obw">${body}</div>`;
 }
+// ---- Walkthrough motion (Edd, 6 Dec 2026). OBW_FX: 'none' = the old page slide, 'calm' = content drifts in,
+// 'lively' = calm + springy icons, the bar grows, chips pop, money pours into the pots and numbers count,
+// 'show' = lively + a finish moment before Home. All of it is skipped when the phone asks for less motion.
+let OBW_FX = 'lively', obFx = { step: null, dir: 1, bar: 0, goals: [], stack: null, nums: null };
+const obwSlide = (dir, change) => { if (OBW_FX === 'none' || reduceMotion()) return pageSlide(dir, change); obFx.dir = dir; change(); window.scrollTo(0, 0); render(); };
+const fxIn = (el, i, o = {}) => el && el.animate([{ opacity: 0, transform: `translate(${o.x || 0}px, ${o.y == null ? 14 : o.y}px) scale(${o.s || 1})` }, { opacity: 1, transform: 'none' }],
+  { duration: o.d || 460, delay: (o.at || 0) + i * (o.gap || 55), easing: o.e || EASE_OUT, fill: 'backwards' });
+function countFx(el, from, to, dur, delay) {
+  if (!el || from === to) return; const t0 = performance.now() + (delay || 0);
+  const tick = (t) => { const q = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - q, 3); el.textContent = fmtN(Math.round(from + (to - from) * e)); if (q < 1) requestAnimationFrame(tick); };
+  el.textContent = fmtN(from); requestAnimationFrame(tick);
+}
+function obwFx() {
+  const st = obwSteps()[obStep], root = document.querySelector('.obw'); if (!root) return;
+  const s = state.settings, fresh = obFx.step !== st, lively = OBW_FX === 'lively' || OBW_FX === 'show';
+  const bar = root.querySelector('.obbar i'), barW = bar ? parseFloat(bar.style.width) : 0;
+  const goalsNow = (s.goals || []).slice(), L = st === 'plan' ? obwLeft() : 0;
+  const stackNow = st === 'plan' ? obwPots().map((k) => s.percents[k]) : null;
+  const done = () => { obFx.step = st; obFx.bar = barW; obFx.goals = goalsNow; obFx.stack = stackNow; };
+  if (OBW_FX === 'none' || reduceMotion() || !root.animate) return done();
+  if (fresh) {
+    const x = 18 * obFx.dir;
+    if (st === 'welcome') {
+      const m = root.querySelector('.obbig'); if (m && lively) { m.innerHTML = [...m.textContent].map((c, i) => `<span style="display:inline-block">${c}</span>`).join('');
+        m.querySelectorAll('span').forEach((c, i) => fxIn(c, i, { y: -22, s: .6, gap: 70, d: 520, e: 'cubic-bezier(.3,1.5,.5,1)' })); }
+      else fxIn(m, 0, { s: .9 });
+      const h = root.querySelector('.obt'); if (h && lively) { h.innerHTML = h.textContent.split(' ').map((w) => `<span style="display:inline-block">${esc(w)}</span>`).join(' ');
+        h.querySelectorAll('span').forEach((w, i) => fxIn(w, i, { at: 380, gap: 45, y: 10, d: 420 })); } else fxIn(h, 1, { at: 120 });
+      [...root.querySelectorAll('.obsub, .obwbtns > *')].forEach((e, i) => fxIn(e, i, { at: lively ? 900 : 260, gap: 70 }));
+      return done();
+    }
+    const head = [...root.querySelectorAll('.obtop .label, .obt, .obsub')];
+    head.forEach((e, i) => fxIn(e, i, { x, y: 8 }));
+    const ic = root.querySelector('.obic');
+    if (ic) lively ? ic.animate([{ opacity: 0, transform: 'scale(.4) rotate(-14deg)' }, { opacity: 1, transform: 'scale(1.08) rotate(3deg)', offset: .65 }, { transform: 'none' }], { duration: 620, easing: 'ease-out', fill: 'backwards' }) : fxIn(ic, 0, { x, y: 8 });
+    if (bar && lively) bar.animate([{ width: obFx.bar + '%' }, { width: barW + '%' }], { duration: 600, easing: EASE_OUT, delay: 120 });
+    const items = [...root.querySelectorAll('.obgoal, .inchips > *, .obw > .card, .obw > section, .obnav, .obw > .linkbtn, .obwbtns > *')];
+    items.forEach((e, i) => fxIn(e, i, { x: lively ? 0 : x, y: lively ? 16 : 8, at: 160, gap: lively ? 50 : 35 }));
+    if (st === 'plan' && lively) {
+      root.querySelectorAll('.obstack i').forEach((seg, i) => seg.animate([{ flexGrow: 0 }, { flexGrow: seg.style.flexGrow }], { duration: 700, delay: 350 + i * 110, easing: EASE_OUT, fill: 'backwards' }));
+      if (L) root.querySelectorAll('.obpot .obstep b').forEach((b, i) => { const k = obwPots()[i]; countFx(b, 0, Math.round(L * s.percents[k] / 10000), 800, 350 + i * 110); });
+    }
+    if (st === 'bills' && lively) { const sum = root.querySelector('.obsum'); if (sum) sum.animate([{ boxShadow: '0 0 0 0 transparent' }, { boxShadow: '0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900, delay: 700 }); }
+    return done();
+  }
+  // Same step, re-drawn after a tap: animate only what changed.
+  if (lively) {
+    goalsNow.filter((g) => !obFx.goals.includes(g)).forEach((g) => { const b = root.querySelector(`[data-obgoal="${g}"]`); if (b) b.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); });
+    if (st === 'plan' && obFx.stack && stackNow) {
+      root.querySelectorAll('.obstack i').forEach((seg, i) => { if (obFx.stack[i] !== stackNow[i]) seg.animate([{ flexGrow: obFx.stack[i] }, { flexGrow: stackNow[i] }], { duration: 380, easing: EASE_OUT }); });
+      if (L) root.querySelectorAll('.obpot .obstep b').forEach((b, i) => { if (obFx.stack[i] !== stackNow[i]) countFx(b, Math.round(L * obFx.stack[i] / 10000), Math.round(L * stackNow[i] / 10000), 380); });
+    }
+    const nb = [...root.querySelectorAll('.entry.bill')].pop();
+    if (st === 'bills' && nb && (s.fixed || []).length > (obFx.bills || 0)) fxIn(nb, 0, { y: -6, d: 360 });
+  }
+  obFx.bills = (s.fixed || []).length;
+  done();
+}
+// 'show': a finish moment over Home, then it fades away and the dial sweeps in underneath.
+function obwFinale() {
+  if (OBW_FX !== 'show' || reduceMotion()) return;
+  const o = document.createElement('div'); o.className = 'obfin'; o.setAttribute('aria-hidden', 'true');
+  o.innerHTML = `<div class="chconf">${'<i></i>'.repeat(14)}</div><span class="stbig obfinck">${navIcon('<path d="M6 12.5l4 4 8-9"/>')}</span><b>You’re in.</b><small>Let’s find out where it goes.</small>`;
+  document.body.appendChild(o);
+  o.animate([{ opacity: 1 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1900, easing: 'ease-in' }).onfinish = () => o.remove();
+}
 // A tap on + takes 5% from Savings (or, for Savings itself, from the biggest other pot); − gives it to Savings
 // (or, for Savings, to the biggest other pot). The split always adds up to 100%.
 function obwNudge(k, d) {
@@ -6625,8 +6734,8 @@ function obwFinish(pin) {
   state.setup = true; state.setupAt = isoOf(new Date()); state.tipsUntil = isoOf(new Date(Date.now() + 14 * 86400000));
   state.startList = { seen: [] }; save(); obStep = 0;
   if (pin) { view = 'lock'; entry = ''; first = ''; lockMsg = ''; return render(); }
-  view = 'app'; tab = 'home'; detail = null; returning = true; window.scrollTo(0, 0); render();
-  toast('All set. Your Getting started list is on Home.');
+  view = 'app'; tab = 'home'; detail = null; returning = true; window.scrollTo(0, 0); render(); obFx.step = null;
+  if (OBW_FX === 'show' && !reduceMotion()) obwFinale(); else toast('All set. Your Getting started list is on Home.');
 }
 function obNextW(how) {
   const st = obwSteps()[obStep], s = state.settings;
@@ -6651,7 +6760,7 @@ function obNextW(how) {
     if (nm && am && nm.value.trim() && toG(am.value) > 0) { toast('Tap Add bill first, or clear the box'); return; }
     if (!obwRentApply()) return; }
   if (st === 'plan' && POT_ORDER.reduce((a, k) => a + s.percents[k], 0) !== 10000) { toast('The split needs to add up to 100%'); return; }
-  pageSlide(1, () => { obStep++; });
+  obwSlide(1, () => { obStep++; });
 }
 // Home: the Getting started card. Each line ticks itself when the thing is done; the card can be hidden any time.
 function startItems() {
@@ -6764,17 +6873,70 @@ function gradePayCard(ask) {
   return `<section class="card"><label class="spon"><span><b>Grade what I earn</b><small>${on ? 'Money made counts for 10 of the 100 points, from your second month' : 'Your grade is about where your money went. The recap still says if you made more or less.'}</small></span><input type="checkbox" id="gradePaySw" role="switch" ${on ? 'checked' : ''}></label></section>`;
 }
 const gradePayAsk = () => GLOBAL && state.recapSeen && state.settings.gradePay === undefined && !state.demo;
+// Getting started (Edd, 6 Dec 2026: the crossed-out list looked like a notepad). START_LOOK picks the design:
+// 'next' one thing at a time with a ring, 'cards' a row of suggestion cards, 'row' one Settings-style row that opens.
+let START_LOOK = 'cards', startOpen = false, startPrev = null;
+const START_IC = {
+  plan: ['#5856D6', '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>'],
+  pay: ['#34C759', '<path d="M12 3v11m0 0l-4-4m4 4l4-4M4 16v4h16v-4"/>'],
+  exp: ['#FF9500', '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.5L22 8H6"/>'],
+  thing: ['#FF2D55', '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-4-6-4-5-.5M12 7c1.5-4 6-4 5-.5"/>'],
+  debt: ['#FF3B30', '<path d="M4 7h16v10H4zM4 11h16"/>'],
+  have: ['#30B0C7', '<path d="M4 10h16v10H4zM2 10l10-6 10 6"/>'],
+  where: ['#AF52DE', '<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'],
+  pin: ['#8E8E93', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
+  backup: ['#0A84FF', '<path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4 4 0 0 1 0 9zM12 10v6m0 0l-2.5-2.5M12 16l2.5-2.5"/>'],
+};
+const START_WHY = { plan: 'Your pots are ready', pay: 'It fills your pots', exp: 'Two taps. That’s it.', thing: 'Know when you can buy it',
+  debt: 'Watch it shrink', have: 'Start from what you’ve got', where: 'Your whole month at a glance', pin: 'Keep it private', backup: 'So you never lose it' };
+const START_DO = { pay: 'Add pay', exp: 'Add expense', thing: 'Add it', debt: 'Add it', have: 'Add savings', where: 'Show me', pin: 'Set PIN', backup: 'Save backup' };
+const stTile = (k, sm) => `<span class="sttile${sm ? ' sm' : ''}" style="--ic:${START_IC[k][0]}">${navIcon(START_IC[k][1])}</span>`;
+const stGo = (k, act) => (act ? `data-act="${act}"` : `data-start="${k}"`);
+const stRing = (d, n, size) => { const r = size / 2 - 4, C = 2 * Math.PI * r;
+  return `<svg class="string" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="sttrack"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="stfill" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / n)}" data-c="${C}" data-to="${C * (1 - d / n)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; };
+// The full list, used by 'next' (All steps) and 'row' (when opened). Done lines get a filled tick, never a line through.
+const stList = (it) => `<div class="stlist">${it.map(([k, t, done, act]) => `<button type="button" class="stli${done ? ' done' : ''}" ${done ? 'disabled' : stGo(k, act)}>${stTile(k, true)}<span><b>${t}</b><small>${done ? 'Done' : START_WHY[k]}</small></span>${done ? `<i class="stok" aria-label="Done">${navIcon('<path d="M6 12.5l4 4 8-9"/>')}</i>` : '<i class="stchev" aria-hidden="true">›</i>'}</button>`).join('')}</div>`;
 function startCard() {
   if (!GLOBAL || !state.startList || state.startList.hidden || state.demo) return '';
-  const it = startItems(), d = it.filter((x) => x[2]).length, all = d === it.length;
-  return `<section class="card startcard"><div class="h2row"><h2>${all ? 'You are all set' : 'Getting started'}</h2><span class="hint num" style="margin:0">${d} of ${it.length}</span></div>
-    <div class="stbar" aria-hidden="true"><i style="width:${(d / it.length) * 100}%"></i></div>
+  const it = startItems(), d = it.filter((x) => x[2]).length, n = it.length, all = d === n;
+  if (START_LOOK === 'now') return `<section class="card startcard"><div class="h2row"><h2>${all ? 'You are all set' : 'Getting started'}</h2><span class="hint num" style="margin:0">${d} of ${n}</span></div>
+    <div class="stbar" aria-hidden="true"><i style="width:${(d / n) * 100}%"></i></div>
     ${it.map(([k, t, done, act]) => `<button type="button" class="strow${done ? ' done' : ''}" ${done ? 'disabled' : act ? `data-act="${act}"` : `data-start="${k}"`}><b aria-hidden="true">${done ? '✓' : ''}</b><span>${t}</span>${done ? '' : '<i aria-hidden="true">›</i>'}</button>`).join('')}
     <button type="button" class="linkbtn" data-start="hide" style="margin-top:6px">${all ? 'Hide this card' : 'Hide for now'}</button></section>`;
+  const close = `<button type="button" class="stx" data-start="hide" aria-label="Hide Getting started">${navIcon('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`;
+  if (all) return `<section class="card stcard stdone" data-stlook="${START_LOOK}"><span class="stbig" aria-hidden="true">${navIcon('<path d="M6 12.5l4 4 8-9"/>')}</span>
+    <div><b>You’re all set.</b><small>Everything’s in. Now go spend responsibly.</small></div>${close}</section>`;
+  const next = it.find((x) => !x[2]);
+  if (START_LOOK === 'next') return `<section class="card stcard stnext" data-stlook="next" data-d="${d}">
+    <div class="stnrow"><div class="stringw">${stRing(d, n, 64)}<span class="num">${d}<small>/${n}</small></span></div>
+      <div class="stntx"><div class="label">Next up</div><b>${next[1]}</b><small>${START_WHY[next[0]]}</small></div>${close}</div>
+    <div class="stnbtns"><button type="button" class="btn sm" ${stGo(next[0], next[3])}>${START_DO[next[0]] || 'Go'}</button>
+      <button type="button" class="btn plain sm" data-start="open" aria-expanded="${startOpen}">${startOpen ? 'Hide steps' : `All ${n} steps`}</button></div>
+    <div class="stfold${startOpen ? ' open' : ''}"><div>${stList(it)}</div></div></section>`;
+  if (START_LOOK === 'cards') return `<section class="stcards" data-stlook="cards" data-d="${d}"><div class="stchead"><b>Finish setting up</b><span class="num">${n - d} left</span>${close}</div>
+    <div class="stscroll">${it.filter((x) => !x[2]).map(([k, t, , act], i) => `<button type="button" class="card stc" style="--i:${i}" ${stGo(k, act)}>${stTile(k)}<b>${t}</b><small>${START_WHY[k]}</small><span class="stcgo">${START_DO[k] || 'Open'} ›</span></button>`).join('')}</div></section>`;
+  // 'row': one quiet row, like the iPhone's own "Finish setting up" in Settings.
+  return `<section class="card stcard strowc${startOpen ? ' open' : ''}" data-stlook="row" data-d="${d}"><button type="button" class="strhead" data-start="open" aria-expanded="${startOpen}">
+      <span class="sttile" style="--ic:var(--green)"><b class="stmark">W</b></span><span class="strtx"><b>Finish setting up</b><small>${d} of ${n} done</small></span><span class="stbadge num">${n - d}</span><i class="stchev" aria-hidden="true">›</i></button>
+    <div class="stfold${startOpen ? ' open' : ''}"><div>${stList(it)}<button type="button" class="linkbtn" data-start="hide" style="margin:8px auto 2px;display:block">Hide for now</button></div></div></section>`;
+}
+// After a render: the ring fills from where it was, and a step that just got done gets a small cheer.
+function startFx() {
+  const el = document.querySelector('[data-stlook]'); if (!el || reduceMotion()) { startPrev = el ? +el.dataset.d : null; return; }
+  const d = +el.dataset.d, f = el.querySelector('.stfill');
+  if (f) { const n = startItems().length, C = +f.dataset.c, from = startPrev == null ? C : C * (1 - startPrev / n);
+    if (from !== +f.dataset.to) f.animate([{ strokeDashoffset: from }, { strokeDashoffset: +f.dataset.to }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards', delay: 150 }); }
+  if (startPrev != null && d > startPrev) { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.02)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out', delay: 700 }); }
+  if (startPrev == null) el.querySelectorAll('.stc').forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 80 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  startPrev = d;
 }
 function startGo(k) {
   const L = state.startList || (state.startList = { seen: [] });
-  if (k === 'hide') { L.hidden = true; save(); toast('Hidden. You can bring it back from Setup › Help'); return render(); }
+  if (k === 'open') { startOpen = !startOpen; const f = document.querySelector('[data-stlook] .stfold'); if (f) { f.classList.toggle('open', startOpen); const b = document.querySelector('[data-start="open"]'); if (b) { b.setAttribute('aria-expanded', startOpen); if (START_LOOK === 'next') b.textContent = startOpen ? 'Hide steps' : `All ${startItems().length} steps`; } const c = document.querySelector('.strowc'); if (c) c.classList.toggle('open', startOpen); return; } return render(); }
+  if (k === 'hide') { const c = document.querySelector('[data-stlook]');
+    const done = () => { L.hidden = true; save(); toast('Hidden. Bring it back in Settings › Look'); render(); };
+    if (c && !reduceMotion()) { const h = c.offsetHeight; c.style.overflow = 'hidden'; c.animate([{ opacity: 1, height: h + 'px' }, { opacity: 0, height: '0px', marginTop: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done; return; }
+    return done(); }
   if (k === 'thing') { tab = 'goals'; detail = null; thingAdding = true; navAnim = null; render(); const n = document.getElementById('spName'); if (n) n.focus(); return; }
   if (k === 'debt') { tab = 'setup'; setupSec = 'debts'; return render(); }
   if (k === 'have') { tab = 'setup'; setupSec = 'savings'; return render(); }
@@ -7036,6 +7198,34 @@ const GEAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke
 const gearOn = () => GLOBAL && !isDesk();
 const gearBtn = () => `<button class="gear" data-tab="setup" aria-label="Settings">${GEAR}</button>`;
 let setupFrom = 'home';
+// Small moves that used to pop (motion review, 6 Dec 2026).
+function hbarToggle() {
+  const nav = document.querySelector('.hbar .hnav'), chev = document.querySelector('.hbar .hmid i');
+  if (reduceMotion() || !nav || !nav.animate) { hbarOpen = !hbarOpen; return render(); }
+  if (hbarOpen) { // closing: let it fold away first
+    nav.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    if (chev) chev.animate([{ transform: 'rotate(180deg)' }, { transform: 'rotate(0)' }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    return setTimeout(() => { hbarOpen = false; render(); }, 170);
+  }
+  hbarOpen = true; render();
+  const n2 = document.querySelector('.hbar .hnav'), c2 = document.querySelector('.hbar .hmid i');
+  if (n2) n2.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE_OUT });
+  if (c2) c2.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], { duration: 260, easing: EASE_OUT });
+}
+// Re-drawn lists (Activity month or filter, a form opening): the new content drifts in instead of popping.
+function driftIn(sel, dx, gap) {
+  if (reduceMotion()) return;
+  [...document.querySelectorAll(sel)].slice(0, 12).forEach((e, i) => e.animate && e.animate([{ opacity: 0, transform: `translate(${dx || 0}px, ${dx ? 0 : 8}px)` }, { opacity: 1, transform: 'none' }],
+    { duration: 340, delay: i * (gap == null ? 30 : gap), easing: EASE_OUT, fill: 'backwards' }));
+}
+// The gear (Edd, 6 Dec 2026): a small turn, then Settings slides in like a page; Done slides it back.
+function gearGo(g) {
+  const go = () => pageSlide(1, () => { setupFrom = tabsNow().includes(tab) ? tab : 'home'; tab = 'setup'; setupSec = null; detail = null; homeMore = false; });
+  if (reduceMotion() || !g.animate) return go();
+  g.querySelector('svg').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(90deg)' }], { duration: 300, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+  g.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+  setTimeout(go, 170);
+}
 const pageBar = (t) => `<div class="top pbar"><div class="hrow"><div class="mark">${MARK}</div><div class="pmid" aria-hidden="true">${t}</div>${!gearOn() ? '<div></div>' : tab !== 'setup' ? gearBtn() : `<button class="sdone" data-tab="${setupFrom}">Done</button>`}</div></div><h1 class="bigt">${t}</h1>`;
 addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 44), { passive: true });
 const bigTitle = (t, sub) => `<div class="ltop"><h1 class="ltitle">${t}</h1>${sub ? `<div class="lsub">${esc(sub)}</div>` : ''}</div>`;
@@ -7318,6 +7508,8 @@ function launchShortcut(a) {
 function render() {
   if (view === 'app') { thingsSync(); overSync(); }
   const r = withMemo(renderNow);
+  if (view === 'app' && tab === 'home' && !detail && GLOBAL) startFx();
+  if (view === 'onboard' && GLOBAL) obwFx();
   if (launchAdd && view === 'app' && state && state.setup && !unlocking) { const a = launchAdd; launchAdd = null; setTimeout(() => launchShortcut(a), 0); }
   return r;
 }
@@ -7714,7 +7906,7 @@ document.addEventListener('click', (e) => {
   const orb = e.target.closest('[data-obrent]');
   if (orb) { obRent = orb.dataset.obrent; return render(); }
   const ob = e.target.closest('[data-ob]');
-  if (ob) { if (ob.dataset.ob === 'back') return pageSlide(-1, () => { obStep = Math.max(0, obStep - 1); }); return GLOBAL ? obNextW(ob.dataset.ob) : obNext(); }
+  if (ob) { if (ob.dataset.ob === 'back') return (GLOBAL ? obwSlide : pageSlide)(-1, () => { obStep = Math.max(0, obStep - 1); }); return GLOBAL ? obNextW(ob.dataset.ob) : obNext(); }
   const ln = e.target.closest('[data-lend]');
   if (ln) return openLend('lend', ln.dataset.lend);
   const rp = e.target.closest('[data-repay]');
@@ -7769,16 +7961,18 @@ document.addEventListener('click', (e) => {
     return openMove(available(donor) > 0 ? donor : 'general', k, need);
   }
   const am = e.target.closest('[data-actmon]');
-  if (am) { const k = addMonths(actKey || nowCycle(), +am.dataset.actmon); actKey = k >= nowCycle() ? null : k; window.scrollTo(0, 0); return render(); }
+  if (am) { const k = addMonths(actKey || nowCycle(), +am.dataset.actmon); actKey = k >= nowCycle() ? null : k; window.scrollTo(0, 0); render(); return driftIn('.actday, #actNone', 18 * Math.sign(+am.dataset.actmon), 25); }
   const ak = e.target.closest('[data-actkind]');
-  if (ak) { actKind = ak.dataset.actkind; return render(); }
+  if (ak) { actKind = ak.dataset.actkind; render(); return driftIn('.actday, #actNone', 0, 25); }
   const pot = e.target.closest('[data-pot]');
   if (pot && !e.target.closest('.sheet')) return openPot(pot.dataset.pot);
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.k !== undefined) return void press(t.dataset.k);
+  if (t.classList.contains('gear') && GLOBAL) return gearGo(t);
+  if (t.classList.contains('sdone') && GLOBAL) return pageSlide(-1, () => { tab = t.dataset.tab; setupSec = null; detail = null; });
   if (t.dataset.tab) return tabGo(t.dataset.tab);
-  if (t.dataset.setsec) { setupSec = t.dataset.setsec; window.scrollTo(0, 0); return render(); }
+  if (t.dataset.setsec) return pageSlide(1, () => { setupSec = t.dataset.setsec; });
   if (t.dataset.del) {
     const m = state.months[monthKey(cursor)];
     if (m) m.income = m.income.filter((x) => x.id !== t.dataset.del);
@@ -7847,20 +8041,20 @@ document.addEventListener('click', (e) => {
     case 'csvInv': return exportInvCsv();
     case 'restoreYes': return applyRestore();
     case 'restoreNo': pendingRestore = null; return render();
-    case 'thingAdd': thingAdding = true; render(); { const n = document.getElementById('spName'); if (n) n.focus(); } return;
+    case 'thingAdd': thingAdding = true; render(); { const n = document.getElementById('spName'); if (n) { driftIn('#spName', 0); const f = n.closest('form, .card'); if (f && f.animate && !reduceMotion()) f.animate([{ opacity: .4, transform: 'scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_OUT }); n.focus(); } } return;
     case 'thingCancel': thingAdding = false; return render();
     case 'thingMore': thingAdding = false; setupSec = 'savings'; return tabGo('setup');
     case 'thingsGo': return tabGo('goals');
-    case 'actDetail': { const [y, m] = (actKey || nowCycle()).split('-').map(Number); cursor = new Date(y, m - 1, 1); tab = 'home'; detail = null; homeMore = true; window.scrollTo(0, 0); return render(); }
-    case 'moreOpen': homeMore = true; window.scrollTo(0, 0); return render();
-    case 'moreBack': homeMore = false; window.scrollTo(0, 0); return render();
-    case 'setupBack': setupSec = null; window.scrollTo(0, 0); return render();
+    case 'actDetail': { const [y, m] = (actKey || nowCycle()).split('-').map(Number); return pageSlide(1, () => { cursor = new Date(y, m - 1, 1); tab = 'home'; detail = null; homeMore = true; }); }
+    case 'moreOpen': return pageSlide(1, () => { homeMore = true; });
+    case 'moreBack': return pageSlide(-1, () => { homeMore = false; });
+    case 'setupBack': return pageSlide(-1, () => { setupSec = null; });
     case 'back': if (detail === 'breakdown' && !backTo && psState === 'closed' && !reduceMotion() && !isDesk() && !navFx) { const sv = document.querySelector('svg.tagchart.select'); if (sv) { navFx = true; return ringHandOff(sv, false); } }
       if (detail === 'breakdown') { backChange(); returning = true; window.scrollTo(0, 0); return render(); }
       return pageSlide(-1, backChange);
     case 'fbSend': return feedbackSend();
     case 'engrave': return engraveTap();
-    case 'hbar': hbarOpen = !hbarOpen; return render();
+    case 'hbar': return hbarToggle();
     case 'hnow': { const [y, m] = nowCycle().split('-').map(Number); cursor = new Date(y, m - 1, 1); return render(); }
     case 'prev': return monthGo(-1);
     case 'next': return monthGo(1);
