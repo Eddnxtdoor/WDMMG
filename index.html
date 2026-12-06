@@ -1168,6 +1168,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obfin { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); overflow: hidden; }
 .obfin b { font: 800 30px/1.1 var(--font); color: var(--ink); animation: stpop .5s .35s cubic-bezier(.3,1.5,.5,1) both; } .obfin small { color: var(--muted); font-size: 15px; animation: stpop .5s .5s ease-out both; }
 .obfin .obfinck { width: 84px; height: 84px; } .obfin .obfinck svg { width: 44px; height: 44px; }
+/* iPhone (6 Dec 2026): Safari zooms the page into any text box under 16px and stays zoomed. iOS only. */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em) !important; } }
 /* Getting started, new designs (6 Dec 2026) */
 .sttile { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--ic); }
 .sttile svg { width: 22px; height: 22px; } .sttile.sm { width: 32px; height: 32px; border-radius: 9px; } .sttile.sm svg { width: 18px; height: 18px; }
@@ -1466,7 +1468,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.9","6 Dec 2026","5fabc03"];
+const APP_VERSION = ["v0.10","6 Dec 2026","73f2f8f"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -1975,7 +1977,14 @@ function buildLedger(st, untilKey, nowKey) {
 // ---------- monthly grade ----------
 // Score out of 100 from four areas, then a letter A to F:
 //   staying in budget 40, saving and investing 30, money made 20, no carried overspending 10.
-const AREAS = [
+const AREAS = GLOBAL ? [
+  // Edd, 6 Dec 2026: Moving up is gone (it gave full marks every month and repeated Saving). Budget 50, Saving 30,
+  // Debt 20. Money made (10) only counts when they turn on "Grade what I earn"; then the total is scaled back to 100.
+  { key: 'spending', name: 'Staying in budget', pts: 50 },
+  { key: 'saving', name: 'Saving and investing', pts: 30 },
+  { key: 'income', name: 'Money made', pts: 10 },
+  { key: 'debt', name: 'Debt and overspending', pts: 20 },
+] : [ // Edd's old edition (no longer built) keeps its weights, so its past tests still hold
   { key: 'spending', name: 'Staying in budget', pts: 30 },
   { key: 'moving', name: 'Moving up', pts: 30 },
   { key: 'saving', name: 'Saving and investing', pts: 20 },
@@ -6868,9 +6877,9 @@ function overModeCard() {
 function gradePayCard(ask) {
   const on = !!state.settings.gradePay;
   if (ask) return `<section class="card plcard"><div class="label">Your first recap</div><h2 style="margin:6px 0 4px">Want what you earn in your grade too?</h2>
-    <p class="hint" style="margin:0 0 10px">Your recap already says if you made more or less than usual. This also counts it: 10 of the 100 points, full marks when you make as much as your recent months.</p>
+    <p class="hint" style="margin:0 0 10px">Your recap already says if you made more or less than usual. This also counts it: about a tenth of your grade, full marks when you make as much as your recent months.</p>
     <div class="ppbtns"><button class="btn sm" data-gradepay="1">Yes, grade it</button><button class="btn plain sm" data-gradepay="0">No thanks</button></div></section>`;
-  return `<section class="card"><label class="spon"><span><b>Grade what I earn</b><small>${on ? 'Money made counts for 10 of the 100 points, from your second month' : 'Your grade is about where your money went. The recap still says if you made more or less.'}</small></span><input type="checkbox" id="gradePaySw" role="switch" ${on ? 'checked' : ''}></label></section>`;
+  return `<section class="card"><label class="spon"><span><b>Grade what I earn</b><small>${on ? 'Money made counts for about a tenth of your grade, from your second month' : 'Your grade is about where your money went. The recap still says if you made more or less.'}</small></span><input type="checkbox" id="gradePaySw" role="switch" ${on ? 'checked' : ''}></label></section>`;
 }
 const gradePayAsk = () => GLOBAL && state.recapSeen && state.settings.gradePay === undefined && !state.demo;
 // Getting started (Edd, 6 Dec 2026: the crossed-out list looked like a notepad). START_LOOK picks the design:
@@ -6982,6 +6991,13 @@ async function offerFile(filename, text) {
     const dl = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null;
     if (dl) { await dl.save({ filename, data: text }); toast('Saved ' + filename); return; }
   } catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') { toast('A save is already waiting for you'); return; } }
+  // iPhone (6 Dec 2026): a home-screen app on iOS can't reliably download a file, so it opens the share sheet
+  // instead (Save to Files, Mail, AirDrop). Everywhere else the file downloads as before.
+  try {
+    const ios = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    const f = ios && typeof File === 'function' ? new File([text], filename, { type: filename.endsWith('.csv') ? 'text/csv' : 'application/json' }) : null;
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: filename }); toast('Keep it somewhere safe, like Files or iCloud'); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
   try {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: filename.endsWith('.csv') ? 'text/csv' : 'application/json' }));
     a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
