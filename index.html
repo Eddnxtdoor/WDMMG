@@ -1170,6 +1170,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .obfin .obfinck { width: 84px; height: 84px; } .obfin .obfinck svg { width: 44px; height: 44px; }
 /* iPhone (6 Dec 2026): Safari zooms the page into any text box under 16px and stays zoomed. iOS only. */
 @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em) !important; } }
+#app .btn.danger { background: #FF3B30; color: #fff; box-shadow: none; }
 /* Getting started, new designs (6 Dec 2026) */
 .sttile { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--ic); }
 .sttile svg { width: 22px; height: 22px; } .sttile.sm { width: 32px; height: 32px; border-radius: 9px; } .sttile.sm svg { width: 18px; height: 18px; }
@@ -1468,7 +1469,7 @@ const POT_ORDER = ['rent', 'groceries', 'savings', 'investing', 'everyday', 'fun
 // tools/build.js flips GLOBAL for the everyone version; everything it changes checks this flag.
 const GLOBAL = true;
 // Which build this is, e.g. ['v74', '31 Oct 2026', 'c50b925']: filled in by tools/build.js.
-const APP_VERSION = ["v0.10","6 Dec 2026","73f2f8f"];
+const APP_VERSION = ["v0.11","6 Dec 2026","e2345c4"];
 const PLANET = '<svg class="planet" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="11" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-22 12 12)"/></svg>';
 // One app since 5 Dec 2026 (Edd): plain WDMMG, no planet.
 const MARK = 'WDMMG';
@@ -7387,9 +7388,18 @@ function setupPinHtml() {
         <button class="btn plain" data-act="resetPin">Change PIN</button>` : '<button class="btn plain" data-act="lock">Set a PIN</button>'}
       </div>
       <p class="hint" style="margin-top:12px;display:flex;gap:8px;align-items:baseline"><span id="syncDot" class="syncdot ${sync.status}"></span><span id="syncLine">${syncText(sync.status)}</span></p>
-      <div id="wipeBox"><button class="linkbtn" data-act="wipeAsk">Erase all data</button></div>
+      ${GLOBAL ? '' : '<div id="wipeBox"><button class="linkbtn" data-act="wipeAsk">Erase all data</button></div>'}
     </section>
 `;
+}
+// Start over (Edd, 6 Dec 2026: he couldn't find a reset). Offers a backup first, then asks once more before erasing.
+function resetCard() {
+  const lb = state.settings.lastBackup;
+  return `<section class="card"><h2>Start over</h2>
+    <p class="hint" style="margin:0 0 12px">Deletes every payment, pot, goal and setting on this phone, then opens the walkthrough like the first day. It can't be undone.</p>
+    <div class="ppbtns"><button class="btn plain sm" data-act="backup">${lb ? 'Save another backup first' : 'Save a backup first'}</button></div>
+    <p class="hint" style="margin:8px 0 14px">${lb ? 'Last backup ' + dShort(new Date(lb)) + '.' : 'No backup yet. Without one, nothing can bring your data back.'}</p>
+    <div id="wipeBox"><button class="btn danger" data-act="wipeAsk" style="width:100%">Erase everything</button></div></section>`;
 }
 // Extras: parts of the app most people can do without. Each can be switched on or off in Setup > Extras.
 // Edd's own app has them all on. In the everyone app they start off, unless they already hold something.
@@ -7431,7 +7441,7 @@ const SETUP_ICON = {
   bills: CC_ICONS.p2due[1], debts: '<path d="M4 7h16v10H4zM4 11h16"/>', yearly: '<path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 15h2"/>',
   buffer: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', look: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
   names: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', extras: '<path d="M12 3v18M3 12h18"/>', backup: '<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>',
-  about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', pin: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
+  about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>', pin: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
 function setupSections() {
   const s = state.settings;
   const pSum = POT_ORDER.reduce((a, k) => a + s.percents[k], 0);
@@ -7454,9 +7464,10 @@ function setupSections() {
     { id: 'names', t: 'Pot names', sub: 'Call your pots what you like', html: () => potNamesCard() },
     { id: 'extras', t: 'Extras', sub: extrasLine(), html: () => extrasCard() },
     { group: 'Your data' },
-    { id: 'backup', t: 'Backup and import', sub: state.lastBackup ? 'Last backup ' + dShort(new Date(state.lastBackup)) : 'No backup yet', warn: !state.lastBackup, html: () => backupCard() + importCard() },
+    { id: 'backup', t: 'Backup and import', sub: state.settings.lastBackup ? 'Last backup ' + dShort(new Date(state.settings.lastBackup)) : 'No backup yet', warn: !state.settings.lastBackup, html: () => backupCard() + importCard() },
     ...(GLOBAL ? [{ id: 'about', t: 'Privacy and install', sub: 'Everything stays on this phone', html: () => aboutCards() }] : []),
-    { id: 'pin', t: 'PIN and data', sub: 'Lock, change PIN, erase', html: setupPinHtml },
+    { id: 'pin', t: GLOBAL ? 'PIN' : 'PIN and data', sub: GLOBAL ? (state.pin ? 'Lock, change PIN' : 'Not set') : 'Lock, change PIN, erase', html: setupPinHtml },
+    ...(GLOBAL ? [{ id: 'reset', t: 'Start over', sub: 'Erase everything and set up again', html: resetCard }] : []),
   ].filter((x) => !x.extra || extraOn(x.extra));
 }
 function renderSetup() {
@@ -8101,7 +8112,7 @@ document.addEventListener('click', (e) => {
     case 'resetPin': state.pin = null; state.salt = null; save(); view = 'lock'; entry = ''; first = ''; return render();
     case 'clearOpening': state.openingSub = null; save(); return render();
     case 'wipeAsk':
-      document.getElementById('wipeBox').innerHTML = '<p class="hint">This deletes every payment, setting and your PIN on every device.</p><div class="row"><button class="btn danger sm" data-act="wipe">Yes, erase everything</button><button class="btn plain sm" data-act="wipeNo">Cancel</button></div>';
+      document.getElementById('wipeBox').innerHTML = GLOBAL ? '<p class="hint"><b>Sure?</b> Everything on this phone goes, your PIN too.</p><div class="row"><button class="btn danger sm" data-act="wipe">Yes, erase everything</button><button class="btn plain sm" data-act="wipeNo">Cancel</button></div>' : '<p class="hint">This deletes every payment, setting and your PIN on every device.</p><div class="row"><button class="btn danger sm" data-act="wipe">Yes, erase everything</button><button class="btn plain sm" data-act="wipeNo">Cancel</button></div>';
       return;
     case 'wipeNo': return render();
     case 'wipe': { const g = newGen(); state = freshState(); markRewrite(g); } save(); toast(sync.db ? 'Erased here and from your Claude storage' : 'Erased'); obStep = 0; obRentDone = null; view = GLOBAL ? 'onboard' : 'lock'; entry = ''; first = ''; return render();
